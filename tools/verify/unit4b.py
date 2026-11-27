@@ -3,6 +3,8 @@
 # brute force over ALL numbers of the right length (and all remainders); the number of solutions must be 1 and the
 # solution must match the stored answers. Other answers are recomputed by enumeration.
 import itertools
+import os as _os
+ROOT = _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 
 def match(pat, act, env):
     """pat/act are equal-length strings. lowercase = box var, uppercase = letter var, digit fixed, space=space."""
@@ -129,7 +131,7 @@ JS = """import u, {EXPLORE_PUZZLES as E} from './js/content/unit4b.js';
 const o={}; for (const [k,t] of Object.entries(u)) o[k]=t.practice.map(q=>({id:q.id,type:q.type,puz:q.puz||null,labels:q.labels||null,
  answer: q.type==='blanks'? q.blanks.map(b=>[].concat(b.answer)[0]) : q.type==='mcq' ? q.answer : null, options:q.options||null}));
 console.log(JSON.stringify({topics:o, explore:E}));"""
-data = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', JS], cwd='/home/claude/sgctmath'))
+data = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', JS], cwd=ROOT))
 Q = {t: {q['id']: q for q in qs} for t, qs in data['topics'].items()}
 bad = 0
 def report(tag, ok, msg):
@@ -186,7 +188,7 @@ rb = sorted(BLUE.values()); rr = sorted(t for _, t in RED)
 report('S1/setup', all(b > r for b, r in zip(rb, rr)) and len(orders) == 6, f'blue {rb} vs red {rr}, each blue slower; orders={len(orders)}')
 # explore: parse the rendered tables from the page and compare with enumeration
 EX = json.loads(subprocess.check_output(['node', '--input-type=module', '-e',
-  "import u from './js/content/unit4b.js'; console.log(JSON.stringify(u.S1.explore.steps.map(s => s.art ? s.art() : '')))"], cwd='/home/claude/sgctmath'))
+  "import u from './js/content/unit4b.js'; console.log(JSON.stringify(u.S1.explore.steps.map(s => s.art ? s.art() : '')))"], cwd=ROOT))
 import re
 def leg_rows(html):
     return [(m[0], m[1]) for m in re.findall(r'<tr><td[^>]*>\d</td><td[^>]*>[^<]*<br><small>[^<]*</small></td><td[^>]*>([^<]*)<br><small>[^<]*</small></td><td[^>]*>(Blue|Red)</td></tr>', html)]
@@ -222,7 +224,7 @@ report('S1/f', len(allwin) == 1 and optf.index(allwin[0]) == q['f']['answer'], f
 ng = sum(cw(o) >= 2 for o in permutations(C))
 report('S1/g', q['g']['answer'] == [ng], f'computed={ng} stored={q["g"]["answer"]} table={[(o, cw(o)) for o in permutations(C)]}')
 GS = json.loads(subprocess.check_output(['node', '--input-type=module', '-e',
-  "import u from './js/content/unit4b.js'; console.log(JSON.stringify(u.S1.practice.find(q => q.id === 'g').solution[1]))"], cwd='/home/claude/sgctmath'))
+  "import u from './js/content/unit4b.js'; console.log(JSON.stringify(u.S1.practice.find(q => q.id === 'g').solution[1]))"], cwd=ROOT))
 rows = re.findall(r'<tr><td>([^<]*)</td><td[^>]*>(\d)</td></tr>', GS)
 parsed = {tuple(int(x) for x in re.findall(r'\d+', r)): int(n) for r, n in rows}
 report('S1/g table', parsed == {o: cw(o) for o in permutations(C)}, f'{len(parsed)} rows in the solution table match enumeration')

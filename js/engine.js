@@ -3,7 +3,9 @@ import { getQ, setQ } from './store.js';
 import { leoFace } from './art.js';
 
 const PRAISE = ['Well done!', 'Spot on!', 'Excellent thinking!', 'Shiok! You got it!', 'Brilliant!', 'Correct — great work!', 'Steady lah! Correct!'];
-const TRY = ['Not quite yet…', 'Almost! Have another go.', 'Hmm, check again.', 'Good try! Look at the hint.'];
+const PRAISE_HELP = ['You got there!', 'Good — that is correct now.', 'Correct! The hint helped.'];
+const TRY = ['Not quite yet…', 'Hmm, think again.', 'Not yet. Look at the hint.'];
+const TRY2 = ['Still not right.', 'Another look?'];
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const LETTERS = 'ABCDEF';
 
@@ -76,6 +78,7 @@ export function renderQuestion(q, n, topicId, onChange) {
   let tries = 0;
   let nudged = false; // typed an equal but unsimplified fraction
   let locked = false;
+  let helped = false;  // asked for a hint, or tried again after a reveal: no longer counts as "on your own"
 
   // ---- build interaction ----
   if (q.type === 'mcq') {
@@ -122,15 +125,21 @@ export function renderQuestion(q, n, topicId, onChange) {
 
   const actions = h('div', { class: 'q-actions' });
   const checkBtn = h('button', { class: 'btn', type: 'button' }, 'Check my answer');
-  const showBtn = h('button', { class: 'btn alt small', type: 'button' }, 'Show me how');
+  const hintBtn = h('button', { class: 'btn alt small', type: 'button' }, 'Give me a hint');
+  const showBtn = h('button', { class: 'btn alt small', type: 'button', style: 'display:none' }, 'Show me how');
   const againBtn = h('button', { class: 'btn alt small', type: 'button', style: 'display:none' }, '↻ Try it again');
-  actions.append(checkBtn, showBtn, againBtn);
+  actions.append(checkBtn, hintBtn, showBtn, againBtn);
   el.append(actions);
   const fb = h('div', { class: 'feedback', role: 'status', 'aria-live': 'polite' });
   el.append(fb);
 
   checkBtn.addEventListener('click', check);
   showBtn.addEventListener('click', () => { if (!locked) finish('shown'); else toggleSolution(); });
+  hintBtn.addEventListener('click', () => {
+    if (locked) return;
+    helped = true; showBtn.style.display = '';
+    say('try', 'A little help', q.hint ? `<b>Hint:</b> ${fmt(q.hint)}` : 'Read the question again slowly. What is it asking for? Look at the <b>Remember</b> cards above.', 'Using a hint is fine. The star counts a little less than solving it on your own.');
+  });
   againBtn.addEventListener('click', resetQ);
 
   function readResp() {
@@ -147,22 +156,21 @@ export function renderQuestion(q, n, topicId, onChange) {
     if (locked) return;
     const r = readResp();
     if (incomplete(r)) { say('try', 'Finish first!', q.type === 'mcq' ? 'Pick an answer, then press <b>Check</b>.' : 'Fill in every answer first.'); return; }
-    if (checkQuestion(q, r)) { finish(tries === 0 && !nudged ? 'first' : 'later'); return; }
+    if (checkQuestion(q, r)) { finish(tries === 0 && !nudged && !helped ? 'first' : 'later'); return; }
     if (q.type === 'blanks' && (r.some(notSimplest) || unreducedPair(q, r))) {
       nudged = true;
-      markWrong(r);
       say('try', 'Nearly there!', 'Your fraction has the right value, but it is not in its <b>simplest form</b>. Divide the numerator and the denominator by a common factor, then check again.');
       return;
     }
     tries++;
-    markWrong(r);
-    if (tries >= 2) { finish('shown', true); return; }
-    say('try', pick(TRY), q.hint ? `<b>Hint:</b> ${fmt(q.hint)}` : 'Read the question again carefully.');
+    showBtn.style.display = '';
+    // No red/green on single answers while the child is still thinking: that would let guessing work.
+    if (tries >= 3) { finish('shown', true); return; }
+    if (tries === 1) say('try', pick(TRY), q.hint ? `<b>Hint:</b> ${fmt(q.hint)}` : 'Read the question again carefully.', 'Your answer is not right yet. Change what you think needs changing, then check again.');
+    else say('try', pick(TRY2), 'Go back to the <b>Remember</b> cards and the <b>Let\'s Explore</b> steps above. Say the first step out loud, then try again.' + (q.hint ? `<br><b>Hint:</b> ${fmt(q.hint)}` : ''), 'One more wrong try and we will look at the worked solution together.');
   }
   function markWrong(r) {
-    if (q.type === 'mcq') body.querySelectorAll('.opt').forEach((x, j) => x.classList.toggle('wrong', r.includes(j) && ![].concat(q.answer).includes(j)));
-    if (q.type === 'compare') body.querySelectorAll('.cmp-row').forEach((row, i) => row.querySelectorAll('.cmp-btn').forEach(b => b.classList.toggle('wrong', b.dataset.sym === r[i] && r[i] !== q.pairs[i][2])));
-    if (q.type === 'blanks') body.querySelectorAll('.blank').forEach(i => { const ok = checkBlank(q.blanks[i.dataset.i], i.value); i.classList.toggle('bad', !ok); i.classList.toggle('ok', ok); });
+    /* kept for the reveal only; see showAnswers */
   }
   function showAnswers() {
     if (q.type === 'mcq') body.querySelectorAll('.opt').forEach((x, j) => { x.disabled = true; x.classList.toggle('right', [].concat(q.answer).includes(j)); });
@@ -180,15 +188,15 @@ export function renderQuestion(q, n, topicId, onChange) {
     // never downgrade a better earlier result
     const rank = { first: 3, later: 2, shown: 1 };
     const keep = prev && rank[prev.status] > rank[status] ? prev.status : status;
-    setQ(topicId, q.id, { status: keep, tries });
+    setQ(topicId, q.id, { status: keep, tries, help: keep !== 'first' });
     showAnswers();
-    checkBtn.style.display = 'none';
+    checkBtn.style.display = 'none'; hintBtn.style.display = 'none';
     againBtn.style.display = status === 'first' ? 'none' : '';
     showBtn.textContent = 'Hide solution';
     if (status === 'shown') {
       say('sol', afterTwo ? 'Let\'s look at it together' : 'Here\'s how to do it', solutionHTML(), afterTwo ? 'Read the steps, then press <b>Try it again</b> to have another go.' : '');
     } else {
-      say('good', pick(PRAISE), (q.explain ? fmt(q.explain) : '') + solutionHTML(), '');
+      say('good', pick(status === 'first' ? PRAISE : PRAISE_HELP), (q.explain ? fmt(q.explain) : '') + solutionHTML(), '');
     }
     tag();
     onChange && onChange();
@@ -216,8 +224,8 @@ export function renderQuestion(q, n, topicId, onChange) {
     fb.innerHTML = `<div class="fb-ico">${leoFace(mood)}</div><div><h4>${title}</h4>${html}${extra ? `<p>${extra}</p>` : ''}</div>`;
   }
   function resetQ() {
-    locked = false; tries = Math.max(tries, 1); // a retry never counts as a first try
-    checkBtn.style.display = ''; againBtn.style.display = 'none'; showBtn.textContent = 'Show me how';
+    locked = false; tries = Math.max(tries, 1); helped = true; // a retry never counts as 'on your own'
+    checkBtn.style.display = ''; hintBtn.style.display = ''; againBtn.style.display = 'none'; showBtn.textContent = 'Show me how'; showBtn.style.display = '';
     fb.className = 'feedback'; fb.innerHTML = '';
     if (q.type === 'mcq') { resp.clear(); body.querySelectorAll('.opt').forEach(x => { x.disabled = false; x.className = 'opt' + (Array.isArray(q.answer) ? ' multi' : ''); }); }
     if (q.type === 'compare') { resp = q.pairs.map(() => null); body.querySelectorAll('.cmp-btn').forEach(b => { b.disabled = false; b.className = 'cmp-btn'; }); }
@@ -231,7 +239,7 @@ export function renderQuestion(q, n, topicId, onChange) {
     el.classList.toggle('revealed', !!r && r.status === 'shown');
     if (!r) { t.className = 'q-tag'; t.textContent = 'Not tried'; return; }
     t.className = 'q-tag ' + (r.status === 'shown' ? 'seen' : 'done');
-    t.textContent = r.status === 'first' ? '✓ First try!' : r.status === 'later' ? '✓ Solved' : 'Solution seen';
+    t.textContent = r.status === 'first' ? '✓ On your own!' : r.status === 'later' ? '✓ Solved with help' : 'Solution seen';
   }
   tag();
   return el;

@@ -10,7 +10,8 @@ export function rec(s) {
   const [, pre, blk] = m;
   const d = [...blk];
   const inner = d.map((c, i) => (i === 0 || i === d.length - 1) ? `<span class="rd">${c}</span>` : c).join('');
-  return `<span class="num-txt">${pre}${inner}</span>`;
+  const say = `${pre}${blk}, recurring: the digit${blk.length > 1 ? 's' : ''} ${d.join(' ')} repeat${blk.length > 1 ? '' : 's'} forever`;
+  return `<span class="num-txt" role="img" aria-label="${say}"><span aria-hidden="true">${pre}${inner}</span></span>`;
 }
 export function frac(a, b) { return `<span class="frac"><span>${a}</span><span>${b}</span></span>`; }
 export function fmt(str) {

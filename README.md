@@ -1,27 +1,43 @@
-# SG Maths Thinkers · Primary 4
+# SG Maths Thinkers · enrichment for P4 learners
 
-Free, interactive maths-thinking practice for Primary 4 pupils in Singapore.
-**Live site:** https://gisc.github.io/sgctmath/
+Interactive maths-thinking practice for curious Primary 4 learners in Singapore, with hints, worked solutions, topic levels (Core, Stretch, Challenge), and optional Google sign-in so a teacher can follow progress.
 
 - 🔍 **Let's Explore**: worked examples revealed one step at a time
 - 💡 **Remember**: the key ideas in a few sentences
-- ✏️ **Practise**: questions rated ★ to ★★★ with instant checking, a hint after a wrong first try, and a worked solution after a second wrong try
-- ⭐ **Stars** per topic, saved only in the child's browser (localStorage)
+- ✏️ **Practise**: questions rated ★ to ★★★. A wrong try gives a hint without marking individual answers; a third wrong try shows the worked solution. Results are kept as *on your own*, *with help* or *solution seen*
+- ⭐ **Stars** per topic. Signed out: saved only in the browser. Signed in: saved to the class server
 
 Questions, stories and illustrations are **original** and set in everyday Singapore life (kopitiam, prata shop, MRT, HDB estates). The topic sequence is modelled on the contents list of a P4 maths-thinking workbook. No text or images from that book are reproduced.
 
-## Contents
-All 13 units are complete: 28 topics and about 280 practice questions.
+## Sign-in, class list and teacher dashboard
+`server/server.py` (Python standard library + SQLite) serves the site and a small API.
 
-| Part | Units |
+- Sign-in is Google Identity Services. The server verifies the Google token (audience, issuer, expiry, verified e-mail) and then checks the **class list**. Not on the list: no session, and in preview mode (`REQUIRE_LOGIN=1`) no lesson content either.
+- Admins (`ADMIN_EMAILS`) see a dashboard of all students and manage the class list. Students (`STUDENT_EMAILS` seeds, then added by an admin) see only their own progress.
+- Stored per student: e-mail, Google name, per-question result (`first`/`later`/`shown`, wrong tries, hint flag) and last-active time. Students can delete their own saved data; admins can remove a student and delete their data.
+- **Limit:** answers are checked in the browser, so results are progress reporting, not a tamper-proof assessment. The server rejects unknown questions and inconsistent results, never lowers a better result, and computes stars itself, but a determined student could still fake a result.
+
+```
+GOOGLE_CLIENT_ID=... ADMIN_EMAILS=teacher@example.com STUDENT_EMAILS=kid@example.com \
+DATA_DIR=./data REQUIRE_LOGIN=0 python3 server/server.py     # http://localhost:8000
+tools/run_checks.sh                                          # answer keys, verify scripts, access-control tests
+node tools/make_manifest.mjs                                 # after adding or renaming questions
+```
+Without the server (for example on GitHub Pages) the site still works; progress stays in the browser and sign-in is hidden.
+
+## Contents
+All 14 units are complete: 26 numbered topics (plus a few "Maths in Life" and story pages) and about 280 practice questions. Topics are numbered 1 to 26 in a suggested order from easier to harder ideas. Difficulty varies by strand, so treat the order as a recommended path, not a strict ranking. Saved progress is keyed by stable topic ids, so renumbering never loses it.
+
+| Stage | Units |
 |---|---|
-| A · Maths Abilities | 1 Number Sense · 2 Calculation Power · 3 Seeing Shapes · 4 Logical Thinking · 5 Maths Modelling |
-| B · Maths Methods | 6 Draw a Model · 7 Work Backwards · 8 Make a Supposition · 9 Addition Principle · 10 Multiplication Principle · 11 Overlapping Groups · 12 Think About the Worst Case · 13 Challenge Zone |
+| Stage 1 · Foundations | 1 Calculation Power · 2 Number Sense · 3 Seeing Shapes · 4 Draw a Model · 5 Work Backwards · 6 Make a Supposition |
+| Stage 2 · Building Up | 7 Decimals and Letters · 8 Logical Thinking · 9 Maths Modelling · 10 Addition Principle · 11 Multiplication Principle |
+| Stage 3 · Challenge | 12 Overlapping Groups · 13 Think About the Worst Case · 14 Challenge Zone |
 
 Every unit has an independent verification script in `tools/verify/` that recomputes each answer, by brute force where possible, and checks that each puzzle has exactly one solution.
 
 ## Develop
-A plain static site, with no build step.
+A static site. `index.html` loads `js/app.bundle.js`, a minified bundle of the modules in `js/`; rebuild it after editing sources with `esbuild js/app.js --bundle --format=esm --minify --outfile=js/app.bundle.js`.
 ```
 python3 -m http.server   # then open http://localhost:8000
 node tests.mjs           # checks every answer key against the site's own checker

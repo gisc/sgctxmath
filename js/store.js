@@ -1,30 +1,91 @@
-// Progress kept on this device (localStorage, falls back to memory).
-const KEY = 'sgctmath:v1';
+// Progress for one learner. Kept on this device (localStorage) per account, and, when signed in,
+// synced with the server so a teacher can follow it. A guest (not signed in) stays on this device only.
+const BASE = 'sgctxmath:v2:';
+const RANK = { shown: 1, later: 2, first: 3 };
+let owner = 'guest';
+let signedIn = false;
 let mem = {};
-function load() {
-  try { const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : {}; } catch { return mem; }
-}
-function save(d) {
-  mem = d;
-  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* private mode etc. */ }
-}
-// record: { status: 'first'|'later'|'shown', tries }
+let queue = [];
+let timer = null;
+
+const key = () => BASE + owner;
+function load() { try { const s = localStorage.getItem(key()); return s ? JSON.parse(s) : {}; } catch { return mem; } }
+function save(d) { mem = d; try { localStorage.setItem(key(), JSON.stringify(d)); } catch { /* private mode etc. */ } }
+const note = state => window.dispatchEvent(new CustomEvent('sgx-sync', { detail: state }));
+
+export function loadGuest() { try { const s = localStorage.getItem(BASE + 'guest'); return s ? JSON.parse(s) : {}; } catch { return {}; } }
+export function clearGuest() { try { localStorage.removeItem(BASE + 'guest'); } catch { /* ignore */ } }
+export function useAccount(email) { owner = email || 'guest'; signedIn = !!email; queue = []; }
+
+// record: { status: 'first'|'later'|'shown', tries, help }
 export function getQ(topicId, qid) { return (load()[topicId] || {})[qid]; }
 export function setQ(topicId, qid, rec) {
   const d = load(); d[topicId] = d[topicId] || {}; d[topicId][qid] = rec; save(d);
+  if (signedIn) push([{ topic: topicId, qid, ...rec }]);
 }
-export function topicScore(topic) {
-  const recs = load()[topic.id] || {};
-  const qs = topic.practice || [];
-  let pts = 0, done = 0;
+
+async function api(method, url, body) {
+  const r = await fetch(url, { method, credentials: 'same-origin', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { note('expired'); throw new Error('signed out'); }
+  if (!r.ok) throw new Error('server ' + r.status);
+  return r.json();
+}
+function push(items) {
+  queue.push(...items);
+  clearTimeout(timer);
+  timer = setTimeout(flush, 600);
+}
+async function flush() {
+  if (!queue.length) return;
+  const items = queue.splice(0, 400);
+  try { await api('PUT', '/api/progress', { items }); note('saved'); }
+  catch { queue.unshift(...items); note('offline'); setTimeout(flush, 15000); }
+}
+// Merge server and device records: the better result per question wins; anything better here is uploaded.
+export async function pullAndMerge(extra) {
+  const remote = (await api('GET', '/api/progress')).progress || {};
+  const local = load();
+  const up = [];
+  const merge = src => {
+    for (const [t, qs] of Object.entries(src)) for (const [id, r] of Object.entries(qs)) {
+      const cur = (local[t] || {})[id];
+      if (!cur || RANK[r.status] > RANK[cur.status]) { (local[t] = local[t] || {})[id] = r; }
+    }
+  };
+  merge(remote);
+  if (extra) merge(extra);
+  for (const [t, qs] of Object.entries(local)) for (const [id, r] of Object.entries(qs)) {
+    const rr = (remote[t] || {})[id];
+    if (!rr || RANK[r.status] > RANK[rr.status]) up.push({ topic: t, qid: id, ...r });
+  }
+  save(local);
+  if (up.length) push(up);
+  note('saved');
+}
+
+export function topicScore(topic) { return scoreFrom((load()[topic.id] || {}), topic.practice || []); }
+export function scoreFrom(recs, qs) {
+  let pts = 0, done = 0, first = 0, later = 0, shown = 0;
   for (const q of qs) {
     const r = recs[q.id]; if (!r) continue;
     done++;
-    pts += r.status === 'first' ? 1 : r.status === 'later' ? 0.6 : 0;
+    if (r.status === 'first') { pts += 1; first++; } else if (r.status === 'later') { pts += 0.6; later++; } else shown++;
   }
   const pct = qs.length ? pts / qs.length : 0;
-  const stars = !done ? 0 : pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : 1;
-  return { pts, done, total: qs.length, pct, stars };
+  const stars = !pts ? 0 : pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : 1;
+  return { pts, done, first, later, shown, total: qs.length, pct, stars };
 }
-export function resetTopic(topicId) { const d = load(); delete d[topicId]; save(d); }
-export function resetAll() { save({}); }
+export function starsFromCounts(c, total) {
+  const done = (c.first || 0) + (c.later || 0) + (c.shown || 0);
+  const pts = (c.first || 0) + 0.6 * (c.later || 0);
+  const pct = total ? pts / total : 0;
+  return { done, pts, stars: !pts ? 0 : pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : 1 };
+}
+export function resetTopic(topicId) {
+  const d = load(); delete d[topicId]; save(d);
+  if (signedIn) api('DELETE', '/api/progress?topic=' + encodeURIComponent(topicId)).catch(() => note('offline'));
+}
+export function resetAll() {
+  save({});
+  if (signedIn) api('DELETE', '/api/progress?topic=*').catch(() => note('offline'));
+}

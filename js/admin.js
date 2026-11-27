@@ -1,0 +1,88 @@
+// Teacher dashboard: class overview, per-student detail, class list (roster).
+import { UNITS } from './content/catalog.js';
+import { TOPICS } from './content/index.js';
+import { starsFromCounts, scoreFrom } from './store.js';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const topics = UNITS.flatMap(u => u.topics.map(t => ({ ...t, unit: u }))).filter(t => TOPICS[t.id]);
+const totalQ = topics.reduce((a, t) => a + TOPICS[t.id].practice.length, 0);
+const ago = ts => {
+  if (!ts) return 'never';
+  const m = Math.round((Date.now() / 1000 - ts) / 60);
+  if (m < 2) return 'just now'; if (m < 60) return m + ' min ago';
+  if (m < 1440) return Math.round(m / 60) + ' h ago'; return Math.round(m / 1440) + ' d ago';
+};
+async function api(method, url, body) {
+  const r = await fetch(url, { method, credentials: 'same-origin', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Request failed');
+  return d;
+}
+function summarise(s) {
+  let done = 0, first = 0, later = 0, shown = 0, stars = 0;
+  for (const t of topics) {
+    const c = s.topics[t.id] || {};
+    const sc = starsFromCounts(c, TOPICS[t.id].practice.length);
+    done += sc.done; first += c.first || 0; later += c.later || 0; shown += c.shown || 0; stars += sc.stars;
+  }
+  return { done, first, later, shown, stars };
+}
+
+export async function renderAdmin(main) {
+  main.innerHTML = '<div class="card"><p>Loading class overview…</p></div>';
+  let data;
+  try { data = await api('GET', '/api/admin/overview'); } catch (e) { main.innerHTML = `<div class="card"><h2>Teacher dashboard</h2><p>${esc(e.message)}</p></div>`; return; }
+  const rows = data.students.map(s => ({ s, m: summarise(s) }));
+  const week = rows.filter(r => r.s.lastActive && Date.now() / 1000 - r.s.lastActive < 7 * 86400).length;
+  const heat = (s, t) => {
+    const c = s.topics[t.id]; if (!c) return '<td class="h0" title="not started"></td>';
+    const sc = starsFromCounts(c, TOPICS[t.id].practice.length);
+    return `<td class="h${sc.stars}" title="${esc(t.title)}: ${sc.done}/${TOPICS[t.id].practice.length} done, ${sc.stars} star${sc.stars === 1 ? '' : 's'}"></td>`;
+  };
+  main.innerHTML = `
+  <div class="card"><h1 style="margin-top:0">Teacher dashboard</h1>
+    <p class="priv">Results are reported by each student's browser, which checks the answers. The server checks that every result is for a real question and is consistent, but a determined student could still fake one. Use this to follow practice, not as an assessment mark.</p>
+    <div class="stat-row">
+      <div class="stat"><b>${rows.length}</b><span>students on the class list</span></div>
+      <div class="stat"><b>${week}</b><span>active in the last 7 days</span></div>
+      <div class="stat"><b>${totalQ}</b><span>questions in the course</span></div>
+    </div>
+    ${rows.length ? `<div style="overflow-x:auto"><table class="tbl admin-tbl"><thead><tr><th style="text-align:left">Student</th><th>Last active</th><th>Done</th><th title="Solved on the first try with no hint">On own</th><th title="Solved after a hint or extra tries">With help</th><th title="Worked solution was shown">Solution seen</th><th>Stars</th><th class="heat-h">Topics (grey = not started, ★ = 1 to 3 stars)</th></tr></thead><tbody>
+    ${rows.map(({ s, m }) => `<tr data-email="${esc(s.email)}" class="srow"><td style="text-align:left"><a href="#/admin/${encodeURIComponent(s.email)}"><b>${esc(s.name || s.email)}</b></a><br><small>${esc(s.email)}</small></td><td>${ago(s.lastActive)}</td><td>${m.done}/${totalQ}</td><td>${m.first}</td><td>${m.later}</td><td>${m.shown}</td><td>${m.stars}</td><td><table class="heat"><tr>${topics.map(t => heat(s, t)).join('')}</tr></table></td></tr>`).join('')}
+    </tbody></table></div>` : '<p>No students yet. Add one below.</p>'}
+  </div>
+  <div class="card" style="margin-top:18px"><h2 style="margin-top:0">Class list</h2>
+    <p>Only Google accounts on this list can sign in. Each student sees only their own progress. Teachers see everyone's.</p>
+    <form id="addForm" class="add-form"><input id="addEmail" type="email" required placeholder="student Google e-mail" autocomplete="off"><input id="addName" type="text" placeholder="name (optional)" autocomplete="off"><button class="btn small" type="submit">Add student</button></form>
+    <p id="addMsg" role="status"></p>
+    <ul class="roster">${rows.map(({ s }) => `<li><span>${esc(s.name || '')} <small>${esc(s.email)}</small></span><span><button class="btn alt small rm" data-email="${esc(s.email)}" title="Blocks sign-in, keeps saved results">Remove</button> <button class="btn alt small del" data-email="${esc(s.email)}" title="Removes the student and deletes all their saved data">Remove and delete data</button></span></li>`).join('')}</ul>
+    <details><summary>What is stored</summary><p>For each student: Google e-mail, name from Google, the result of each question (on own, with help or solution seen, number of tries) and last active time. No photos, passwords, or free-text answers are stored. Removing a student blocks sign-in and keeps their results; \"Remove and delete data\" erases everything stored about them. Students can also delete their own saved data from My Stars.</p></details>
+  </div>`;
+  main.querySelector('#addForm').onsubmit = async e => {
+    e.preventDefault();
+    try { await api('POST', '/api/admin/roster', { email: main.querySelector('#addEmail').value, name: main.querySelector('#addName').value }); renderAdmin(main); }
+    catch (err) { main.querySelector('#addMsg').textContent = err.message; }
+  };
+  main.querySelectorAll('.del').forEach(b => b.onclick = async () => {
+    if (!confirm('Delete ' + b.dataset.email + ' and ALL their saved results? This cannot be undone.')) return;
+    await api('DELETE', '/api/admin/student?email=' + encodeURIComponent(b.dataset.email)); renderAdmin(main);
+  });
+  main.querySelectorAll('.rm').forEach(b => b.onclick = async () => {
+    if (!confirm('Remove ' + b.dataset.email + ' from the class list? They will no longer be able to sign in.')) return;
+    await api('DELETE', '/api/admin/roster?email=' + encodeURIComponent(b.dataset.email)); renderAdmin(main);
+  });
+}
+
+export async function renderStudent(main, email) {
+  main.innerHTML = '<div class="card"><p>Loading…</p></div>';
+  let d;
+  try { d = await api('GET', '/api/admin/student?email=' + encodeURIComponent(email)); } catch (e) { main.innerHTML = `<div class="card"><p>${esc(e.message)}</p><p><a href="#/admin">Back</a></p></div>`; return; }
+  const lab = { first: ['on own', 'ok'], later: ['with help', 'help'], shown: ['solution seen', 'seen'] };
+  main.innerHTML = `<div class="crumbs"><a href="#/admin">Teacher dashboard</a> › ${esc(email)}</div>
+  <div class="card"><h1 style="margin-top:0">${esc(email)}</h1>
+  <table class="tbl" style="width:100%"><thead><tr><th style="text-align:left">Topic</th><th>Done</th><th>Stars</th><th style="text-align:left">Questions (green on own, amber with help, grey solution seen)</th></tr></thead><tbody>
+  ${topics.map(t => {
+    const recs = d.progress[t.id] || {}; const qs = TOPICS[t.id].practice; const sc = scoreFrom(recs, qs);
+    return `<tr><td style="text-align:left">${esc(t.feature ? t.title : `Topic ${t.n}: ${t.title}`)}</td><td>${sc.done}/${sc.total}</td><td>${sc.stars}</td><td style="text-align:left">${qs.map((q, i) => { const r = recs[q.id]; return `<span class="dot ${r ? lab[r.status][1] : 'none'}" title="Q${i + 1}: ${r ? lab[r.status][0] + ', ' + r.tries + ' wrong tr' + (r.tries === 1 ? 'y' : 'ies') : 'not tried'}"></span>`; }).join('')}</td></tr>`;
+  }).join('')}</tbody></table></div>`;
+}

@@ -55,7 +55,7 @@ const t01 = {
     { title: 'Terminating decimal', text: 'The division ends because the remainder becomes 0. Example: 3 ÷ 8 = 0.375' },
     { title: 'Recurring decimal', text: 'A digit or block of digits repeats forever. Example: 2 ÷ 3 = 0.666… = [[r:0.(6)]]' },
     { title: 'Where do the dots go?', text: 'One repeating digit gets one dot. A repeating block gets dots on its <b>first</b> and <b>last</b> digits: [[r:0.(36)]] = 0.363636…' },
-    { title: 'Finding the 20th digit', text: 'Count how many digits are in the repeating block, then divide the position by that number. The <b>remainder</b> tells you which digit of the block it is.' },
+    { title: 'Finding the 20th digit', text: 'Count how many digits are in the repeating block, then divide the position by that number. The <b>remainder</b> tells you which digit of the block it is. <b>If the remainder is 0</b>, the position is a whole number of blocks, so it is the <b>last</b> digit of the block.' },
   ],
   practice: [
     { id: 'a', level: 1, type: 'mcq', prompt: 'Which of these divisions give a <b>terminating</b> decimal?',
