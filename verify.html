@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check a badge · SG Maths Thinkers</title>
+<meta name="description" content="Check an SG Maths Thinkers badge or learning record. Everything is checked in your browser.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<style>
+:root{--ink:#23304a;--soft:#56627a;--bg:#f4fbff;--teal:#0f9d94;--teal-l:#d8f3f0;--coral:#e0564a;--coral-l:#ffe4e0;--sun-l:#fff4d1;--line:#e3e9f2}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+header a{color:var(--ink);text-decoration:none;font-weight:800;font-size:19px}header a b{color:var(--teal)}
+main{max-width:860px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:30px;margin:6px 0 4px;line-height:1.2}h2{font-size:21px;margin:0 0 6px}h3{margin:0 0 4px;font-size:21px}h4{margin:18px 0 6px}
+.lead{color:var(--soft);margin:0 0 20px}
+section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin:0 0 22px}
+textarea{width:100%;min-height:110px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:13px/1.4 ui-monospace,Menlo,monospace;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+button{background:var(--teal);color:#fff;border:0;border-radius:999px;padding:9px 18px;font:inherit;font-weight:800;cursor:pointer}
+button.dl{background:#fff;color:var(--teal);border:1.5px solid var(--teal);padding:5px 12px;font-size:14px;margin-top:6px}
+label.file{color:var(--teal);font-weight:700;cursor:pointer}label.file input{display:none}
+.checks{list-style:none;padding:0;margin:16px 0 0}
+.checks li{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.ic{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;background:var(--soft)}
+.ok .ic{background:var(--teal)}.bad .ic{background:var(--coral)}
+.d{color:var(--soft);font-size:14px;overflow-wrap:anywhere}
+code{font-size:12.5px;background:#f2f5f9;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.badge{display:flex;gap:16px;align-items:flex-start;border-radius:16px;padding:16px;margin-top:16px;background:var(--teal-l)}
+.badge.warn{background:var(--coral-l)}
+.medal{flex:0 0 58px;height:58px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:30px}
+.warn .medal{background:var(--coral)}
+.badge p{margin:0 0 6px}.small{font-size:14px;color:var(--soft)}
+.ev{padding-left:20px}.ev li{margin:0 0 6px}
+.who{margin-top:14px}.who input{border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;min-width:220px}
+.okc{color:var(--teal)}.badc{color:var(--coral)}
+.note{background:var(--sun-l);border-radius:12px;padding:12px 14px;font-size:14px}
+</style>
+</head>
+<body>
+<header><a href="./">SG Maths <b>Thinkers</b></a></header>
+<main>
+  <h1>Check a badge or a learning record</h1>
+  <p class="lead">Everything is checked in this browser. Only the issuer's public key and its revocation list are fetched; nothing you paste is sent anywhere.</p>
+
+  <section>
+    <h2>A badge</h2>
+    <p class="small">Paste a badge (it starts with <code>eyJ</code>), or open a downloaded <code>.jwt</code> or badge <code>.json</code> file. Badges are Open Badges 3.0 credentials, so other Open Badges tools can read them too.</p>
+    <textarea id="badgeIn" spellcheck="false" aria-label="Badge"></textarea>
+    <div class="row"><button id="badgeBtn" type="button">Check badge</button><label class="file">or open a file<input id="badgeFile" type="file" accept=".jwt,.json,.txt"></label></div>
+    <div id="badgeOut" aria-live="polite"></div>
+  </section>
+
+  <section>
+    <h2>A learning record</h2>
+    <p class="small">A pupil can download their record from <b>My Thinking Habits</b>. It shows each try, hint and worked solution, and proves the log has not been changed since it was timestamped on the Bitcoin blockchain with OpenTimestamps. The record names the pupil, so open it only with their permission.</p>
+    <textarea id="recIn" spellcheck="false" aria-label="Learning record"></textarea>
+    <div class="row"><button id="recBtn" type="button">Check record</button><label class="file">or open a file<input id="recFile" type="file" accept=".json"></label></div>
+    <div id="recOut" aria-live="polite"></div>
+  </section>
+
+  <p class="note"><b>What a check proves.</b> A genuine signature means the issuer made this badge and nobody has changed it. The anchor proves the record existed by that date. Neither proves the pupil worked alone: answers are checked in the pupil's browser, and a teacher decides whether to award each badge.</p>
+</main>
+<script type="module" src="js/verify.js"></script>
+</body>
+</html>

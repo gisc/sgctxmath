@@ -358,3 +358,24 @@ input.blank.wide{width:12em}
 .trk{display:inline-block;font-size:11px;font-weight:800;padding:1px 8px;border-radius:99px;background:#e6ecf7;color:#2b3b63;margin-left:6px}
 .trk.sec{background:#e6e1ff;color:#40308f}
 .roster select,.add-form select{font:inherit;padding:6px 8px;border:1px solid #cbd3df;border-radius:10px;background:#fff}
+
+/* ---- My Thinking Habits ---- */
+.hb-hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.hb-hero .small{color:var(--ink-soft)}
+.hb-h{margin:26px 0 10px;font-family:var(--font-h)}
+.hb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.hb-card{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column}
+.hb-card.ready{border-color:var(--sun);background:var(--sun-l)}
+.hb-card.earned{border-color:var(--teal);background:var(--teal-l)}
+.hb-card.revoked{opacity:.6}
+.hb-top{display:flex;gap:10px;align-items:flex-start}
+.hb-ic{font-size:26px;line-height:1}
+.hb-card h3{margin:0;font-size:18px;font-family:var(--font-h)}
+.hb-card p{margin:4px 0;font-size:14px;color:var(--ink-soft)}
+.hb-bar{display:grid;grid-template-columns:minmax(60px,auto) 1fr 44px;gap:8px;align-items:center;font-size:12.5px;color:var(--ink-soft);margin:6px 0 0}
+.hb-bar i{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.hb-bar b{display:block;height:100%;background:var(--teal);border-radius:99px}
+.hb-bar em{font-style:normal;text-align:right;font-weight:700}
+.hb-state{font-weight:800;color:var(--ink)!important;margin-top:auto!important;padding-top:8px}
+.hb-act{margin:6px 0 0!important}
+.hb-hero>div:last-child{flex:1;min-width:240px}

@@ -2,11 +2,12 @@ import { COURSES, LEVEL_BY_KEY, ALL_TOPICS, TRACKS, LATER, TOPIC_TRACK } from '.
 import { TOPICS } from './content/index.js';
 import { fmt } from './format.js';
 import { renderQuestion } from './engine.js';
-import { topicScore, resetTopic, resetAll, setValidator, scoredQs } from './store.js';
+import { topicScore, resetTopic, resetAll, setValidator, scoredQs, setEventFilter } from './store.js';
 import * as A from './art.js';
 import { DIFFICULTY, TOPIC_INFO, START_HERE } from './levels.js';
 import { auth, initAuth, mountSignIn, signOut } from './auth.js';
 import { renderAdmin, renderStudent } from './admin.js';
+import { renderHabits } from './habitspage.js';
 
 const main = document.getElementById('main');
 document.getElementById('brandLogo').innerHTML = A.leoFace('happy');
@@ -14,6 +15,7 @@ document.getElementById('brandLogo').innerHTML = A.leoFace('happy');
 const allTopics = ALL_TOPICS;
 const topicMeta = Object.fromEntries(allTopics.map(t => [t.id, t]));
 setValidator((topic, qid) => !!TOPICS[topic] && scoredQs(TOPICS[topic]).some(q => q.id === qid) && (!myTrack() || TOPIC_TRACK[topic] === myTrack()));
+setEventFilter(topic => TOPIC_TRACK[topic] === 'pri'); // the learning-process record covers Primary 1 to 6 for now
 const starStr = n => `${'★'.repeat(n)}<span class="off">${'★'.repeat(3 - n)}</span>`;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -45,6 +47,7 @@ function route() {
     else { if (m) setLevel(LEVEL_BY_KEY[m.level]); renderTopic(arg); }
   }
   else if (page === 'progress') { setLevel(null); renderProgress(); }
+  else if (page === 'habits') { setLevel(null); renderHabits(main, auth.user); }
   else if (page === 'signin') { setLevel(null); renderSignIn(); }
   else if (page === 'admin' && auth.user && auth.user.role === 'admin') { setLevel(null); arg ? renderStudent(main, decodeURIComponent(arg)) : renderAdmin(main); }
   else if (page === 'about') { setLevel(null); renderAbout(); }
@@ -351,7 +354,7 @@ function renderProgress() {
     <p><button class="btn alt small" id="resetAll">Clear all my progress</button>${auth.user ? ' <button class="btn alt small" id="delData">Delete my saved data from the server</button>' : ''}</p>
     <p class="priv">${auth.user ? 'Signed in: your results are saved to the class server and your teacher can see them. Stars come from answers checked in your browser, so they show your practice, not an exam mark.' : 'Not signed in: progress stays on this device.'}</p></div>`;
   const del = main.querySelector('#delData');
-  if (del) del.onclick = async () => { if (!confirm('Delete everything saved about you on the server (results and sign-in record)? You stay on the class list and can start again.')) return; await fetch('/api/me/data', { method: 'DELETE', credentials: 'same-origin' }); resetAll(); renderProgress(); };
+  if (del) del.onclick = async () => { if (!confirm('Delete everything saved about you on the server (results, learning record and sign-in record)? Your badges will be withdrawn. You stay on the class list and can start again.')) return; await fetch('/api/me/data', { method: 'DELETE', credentials: 'same-origin' }); resetAll(); renderProgress(); };
   main.querySelector('#resetAll').onclick = () => { if (confirm('Clear ALL progress on this device?')) { resetAll(); renderProgress(); } };
 }
 
@@ -367,6 +370,9 @@ function renderAbout() {
     <li><b>Practise</b>: questions rated ★ to ★★★. A wrong try gives a <i>hint</i> without saying which part is wrong; a second wrong try points back to the key ideas; a third shows the <i>worked solution</i>, and the child can try again. A hint is available any time and a worked solution after a wrong try. Hints and extra tries still earn stars, just fewer than solving it on your own.</li>
     <li><b>Stars</b>: earned per topic (★★★ for 90% or more, with answers solved on your own counting most). Without signing in, progress is stored only in this browser. After signing in, it is saved to the class server.</li>
   </ul>
+  <h3>Thinking habits and badges (Primary 1 to 6)</h3>
+  <p>For signed-in Primary learners, the site keeps a <b>learning record</b>: each hint, wrong try, worked solution, retry and correct answer. The record is about <i>how</i> a child learns, not a mark. Published rules turn it into evidence for badges such as <b>Keeps going</b>, <b>Learns from help</b>, <b>Steady practice</b> and ten <b>thinking habits</b> (Draw it out, Work backwards, List every case, and so on). Meeting a rule only makes a badge available: the teacher decides whether to award it.</p>
+  <p>Badges are <a href="https://www.1edtech.org/standards/open-badges" rel="noopener">Open Badges 3.0</a> credentials, digitally signed, and carry no name or e-mail. Anyone can check one on the <a href="verify.html">badge checker</a>. Each record entry is locked to the one before it, and once a day a single fingerprint of all records is timestamped on the Bitcoin blockchain with OpenTimestamps, so a record cannot be changed afterwards without it showing. Answers are still checked in the child's browser, so a badge shows practice habits, not an exam result. Deleting a child's data deletes their record and withdraws their badges.</p>
   <h3>Levels and prerequisites</h3>
   <p>Each topic is labelled <b>Core</b>, <b>Stretch</b> or <b>Challenge</b>, with a short list of what to know first. These labels describe how demanding a topic is. They are our own judgement and have not yet been tested with learners, so tell us if a topic feels too easy or too hard. Topics can be done in any order. Many topics go beyond the school syllabus on purpose; each topic's note for parents says how it links to school work.</p>
   <h3>Signing in</h3>
@@ -389,8 +395,10 @@ function renderAcct() {
   const el = document.getElementById('acct'); if (!el) return;
   const nav = document.querySelector('.topnav');
   nav.querySelector('.adminlink')?.remove();
+  nav.querySelector('.habitslink')?.remove();
   if (!auth.enabled) { el.innerHTML = ''; return; }
   if (auth.user) {
+    if (auth.user.role === 'admin' || auth.user.track !== 'sec') nav.querySelector('a[href="#/progress"]').insertAdjacentHTML('afterend', '<a class="habitslink" href="#/habits">My Habits</a>');
     if (auth.user.role === 'admin') nav.insertAdjacentHTML('beforeend', '<a class="adminlink" href="#/admin">Teacher</a>');
     el.innerHTML = `<span class="who" title="${esc(auth.user.email)}">${esc((auth.user.name || auth.user.email).split(' ')[0])}</span><span class="sync" id="sync"></span><button type="button" id="out">Sign out</button>`;
     el.querySelector('#out').onclick = async () => { await signOut(); if (auth.gated) location.reload(); else { renderAcct(); location.hash = '#/'; route(); } };

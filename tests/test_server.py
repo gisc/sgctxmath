@@ -16,7 +16,7 @@ def fake_verify(cred, nonce=None):
     raise ValueError('bad token')
 REAL_VERIFY = S.verify_google
 S.verify_google = fake_verify
-S.init(); S.SECRET = S.secret()
+S.init(); S.SECRET = S.secret(); S.ISSUER_KEY = S.issuer_key()
 srv = ThreadingHTTPServer(('127.0.0.1', 0), S.H)
 PORT = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -211,6 +211,128 @@ class T(unittest.TestCase):
         out = subprocess.run([sys.executable, '-c', code], env={**os.environ, 'DATA_DIR': d, 'STUDENT_EMAILS': 'x@example.com:sec', 'ADMIN_EMAILS': 'teacher@example.com'}, capture_output=True, text=True)
         self.assertIn("('old@example.com', 'pri')", out.stdout, out.stderr)
         self.assertIn("('x@example.com', 'sec')", out.stdout)
+
+    # ---------- learning-process record, badges and anchors (Primary 1 to 6) ----------
+    def _pri_questions(self, n):
+        """n (topic, qid, level) Primary questions spread over several topics and habits."""
+        out = []
+        for tid, info in S.MANIFEST.items():
+            if 'h' in info:
+                out += [(tid, q, l) for q, l in zip(info['q'], info['l'])][:3]
+            if len(out) >= n:
+                return out[:n]
+
+    def test_event_log_is_hash_chained_and_honest(self):
+        a = C(); a.login('kid1@example.com'); a.req('DELETE', '/api/me/data')
+        (t, q, _), (t2, q2, _) = self._pri_questions(2)
+        st, d = a.req('POST', '/api/events', {'items': [{'topic': t, 'qid': q, 'act': 'wrong'}, {'topic': t, 'qid': q, 'act': 'right', 'status': 'first'},
+                                                         {'topic': t2, 'qid': q2, 'act': 'right', 'status': 'first'}]})
+        self.assertEqual(st, 200, d)
+        b = a.req('GET', '/api/me/bundle')[1]
+        ev = b['events']
+        self.assertEqual([e['status'] for e in ev], ['', 'later', 'first'])  # a 'first' after a wrong try is recorded as 'later'
+        prev = S.P.GENESIS
+        for e in ev:
+            self.assertEqual(e['prev'], prev)
+            prev = S.P.event_hash(prev, {k: e[k] for k in ('seq', 'ts', 'topic', 'qid', 'act', 'status')})
+            self.assertEqual(e['h'], prev)
+        self.assertEqual(b['learner']['commit'], S.P.learner_commit(b['learner']['salt'], 'kid1@example.com'))
+        # the log cannot be edited in place
+        con = S.db()
+        with self.assertRaises(Exception):
+            con.execute("UPDATE events SET act='right' WHERE email='kid1@example.com'"); con.commit()
+        con.close()
+        # bad events are refused; Secondary topics are not logged yet; a Primary pupil cannot log Secondary pages
+        self.assertEqual(a.req('POST', '/api/events', {'items': [{'topic': t, 'qid': 'zz', 'act': 'wrong'}]})[0], 400)
+        self.assertEqual(a.req('POST', '/api/events', {'items': [{'topic': t, 'qid': q, 'act': 'cheat'}]})[0], 400)
+        self.assertEqual(a.req('POST', '/api/events', {'items': [{'topic': t, 'qid': q, 'act': 'right', 'status': 'shown'}]})[0], 400)
+        self.assertEqual(a.req('POST', '/api/events', {'items': [{'topic': 's1t01', 'qid': S.MANIFEST['s1t01']['q'][0], 'act': 'wrong'}]})[0], 400)
+        self.assertEqual(C().req('POST', '/api/events', {'items': [{'topic': t, 'qid': q, 'act': 'wrong'}]})[0], 401)
+        sec = C(); sec.login('sec1@example.com')
+        st, d = sec.req('POST', '/api/events', {'items': [{'topic': 's1t01', 'qid': S.MANIFEST['s1t01']['q'][0], 'act': 'wrong'}]})
+        self.assertEqual((st, sec.req('GET', '/api/me/bundle')[1]['events']), (200, []))
+
+    def _seed(self, email, solves, days=4):
+        """Write a valid hash-chained log straight into the database, spread over several days."""
+        con = S.db(); con.execute('DELETE FROM events WHERE email=?', (email,))
+        S.learner_salt(con, email, create=True)
+        prev, seq, t0 = S.P.GENESIS, 0, 1_780_000_000
+        for i, (topic, qid, acts) in enumerate(solves):
+            ts = t0 + (i % days) * 86400 * 7
+            for act, status in acts:
+                seq += 1
+                ev = {'seq': seq, 'ts': ts, 'topic': topic, 'qid': qid, 'act': act, 'status': status}
+                h = S.P.event_hash(prev, ev)
+                con.execute('INSERT INTO events(email,seq,ts,topic,qid,act,status,prev,h) VALUES(?,?,?,?,?,?,?,?,?)', (email, seq, ts, topic, qid, act, status, prev, h))
+                prev = h
+        con.commit(); con.close()
+
+    def test_badge_award_sign_verify_revoke_and_anchor(self):
+        email = 'kid2@example.com'
+        qs = self._pri_questions(12)
+        self._seed(email, [(t, q, [('wrong', ''), ('right', 'later')]) for t, q, _ in qs])
+        tch = C(); tch.login('teacher@example.com')
+        rep = tch.req('GET', '/api/admin/habits?email=' + email)[1]
+        badges = {b['code']: b for b in rep['badges']}
+        self.assertTrue(badges['keeps-going']['met'], badges['keeps-going'])
+        self.assertFalse(badges['own-thinking']['met'])
+        self.assertEqual(rep['rulesHash'], S.HB.RULES_HASH)
+        # a badge whose rule is not met cannot be awarded; pupils cannot award
+        self.assertEqual(tch.req('POST', '/api/admin/award', {'email': email, 'code': 'own-thinking'})[0], 400)
+        kid = C(); kid.login(email)
+        self.assertEqual(kid.req('POST', '/api/admin/award', {'email': email, 'code': 'keeps-going'})[0], 403)
+        # anchor first, so the badge can point at it
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'tools'))
+        import anchor
+        aid = anchor.make_anchor(stamp=False)
+        st, d = tch.req('POST', '/api/admin/award', {'email': email, 'code': 'keeps-going'})
+        self.assertEqual(st, 200, d)
+        self.assertEqual(tch.req('POST', '/api/admin/award', {'email': email, 'code': 'keeps-going'})[0], 400)  # not twice
+        # anyone can fetch the issuer's key, even signed out with REQUIRE_LOGIN=1, and check the signature
+        pub = C().req('GET', '/issuer/key.json')[1]
+        self.assertNotIn('d', pub)
+        vc = S.P.jwt_verify(pub, d['jwt'])
+        self.assertIsNotNone(vc)
+        self.assertIn('OpenBadgeCredential', vc['type'])
+        self.assertEqual((vc['iss'], vc['sub'], vc['jti']), (vc['issuer']['id'], vc['credentialSubject']['id'], vc['id']))
+        self.assertEqual(vc['credentialSubject']['achievement']['id'], S.PUBLIC_URL + '/achievements/keeps-going.json')
+        ident = vc['credentialSubject']['identifier'][0]
+        self.assertEqual(ident['identityHash'], 'sha256$' + __import__('hashlib').sha256((email + ident['salt']).encode()).hexdigest())
+        self.assertNotIn(email, d['jwt'] + json.dumps(vc))  # no e-mail in the badge
+        self.assertIn('Merkle root', vc['evidence'][1]['description'])
+        tampered = d['jwt'][:-6] + ('AAAAAA' if not d['jwt'].endswith('AAAAAA') else 'BBBBBB')
+        self.assertIsNone(S.P.jwt_verify(pub, tampered))
+        # public pieces a verifier needs
+        for path in ('/issuer.json', '/.well-known/jwks.json', '/achievements/keeps-going.json', '/rules/habits.json', '/verify.html', '/js/verify.js'):
+            self.assertEqual(C().req('GET', path)[0], 200, path)
+        self.assertEqual(C().req('GET', '/achievements/nope.json')[0], 404)
+        idx = int(vc['credentialStatus']['statusListIndex'])
+        def bit():
+            st, raw = C().req('GET', '/status/1')
+            lst = S.P.jwt_verify(pub, raw.decode())
+            return S.P.status_bit(lst['credentialSubject']['encodedList'], idx)
+        self.assertEqual(bit(), 0)
+        self.assertEqual(tch.req('POST', '/api/admin/revoke', {'id': d['id']})[0], 200)
+        self.assertEqual(bit(), 1)
+        # the pupil's bundle proves their log is in the anchored root
+        b = kid.req('GET', '/api/me/bundle')[1]
+        a = [x for x in b['anchors'] if x['anchor'] == aid][0]
+        self.assertEqual(a['leaf'], S.P.leaf_hash(b['learner']['commit'], b['events'][-1]['h'], b['events'][-1]['seq']))
+        self.assertTrue(S.P.merkle_check(a['leaf'], a['path'], a['root']))
+        self.assertIsNone(anchor.make_anchor(stamp=False))  # nothing new since the last anchor: no empty anchor
+        # deleting the pupil's data removes the log and salt and revokes their badges
+        self.assertEqual(kid.req('DELETE', '/api/me/data')[0], 200)
+        con = S.db()
+        self.assertEqual(con.execute('SELECT COUNT(*) FROM events WHERE email=?', (email,)).fetchone()[0], 0)
+        self.assertIsNone(con.execute('SELECT 1 FROM learners WHERE email=?', (email,)).fetchone())
+        self.assertIsNone(con.execute('SELECT jwt FROM credentials WHERE id=?', (d['id'],)).fetchone()['jwt'])
+        con.close()
+
+    def test_habit_rules_cover_every_badge(self):
+        ev = S.HB.evaluate([], S.MANIFEST)
+        self.assertEqual(set(ev), set(S.HB.CATALOGUE))
+        self.assertEqual(len([c for c in S.HB.CATALOGUE if c.startswith('habit-')]), 10)
+        self.assertFalse(any(v['met'] for v in ev.values()))
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

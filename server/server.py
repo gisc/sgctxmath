@@ -14,13 +14,25 @@ Environment:
   DATA_DIR           folder for the SQLite file and the session secret
   REQUIRE_LOGIN      1 = serve no lesson content to anyone who is not signed in
   PORT               default 8000
+  PUBLIC_URL         the site's public address, e.g. https://maths.computing.sg (default http://localhost:PORT).
+                     It names the badge issuer, its key and its revocation list, so set it before issuing badges.
+  ISSUER_NAME        the organisation named on badges (default ComputingSG)
+
+Learning-process record (Primary 1 to 6): every hint, wrong try, worked solution, retry and solve is
+appended to an event log, hash-chained per pupil (server/proof.py). Rules in server/habit_rules.json turn
+the log into evidence (server/habits.py); a teacher can then award an Open Badges 3.0 credential, signed
+RS256 as a VC-JWT. tools/anchor.py timestamps a daily Merkle root of the logs with OpenTimestamps.
 """
-import base64, hashlib, hmac, json, os, re, secrets, sqlite3, sys, time
+import base64, hashlib, hmac, json, os, re, secrets, sqlite3, sys, time, uuid
 import urllib.parse, urllib.request
 from contextlib import closing
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import proof as P  # noqa: E402
+import habits as HB  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = Path(os.environ.get('DATA_DIR', ROOT / 'data'))
@@ -34,6 +46,14 @@ ID_RE = re.compile(r'^[A-Za-z0-9_-]{1,12}$')
 MANIFEST = json.loads((Path(__file__).resolve().parent / 'manifest.json').read_text())  # topic -> {'t': section, 'q': [valid question ids]}
 TRACKS = ('pri', 'sec')  # pri = Primary 1 to 6, sec = Secondary
 MAX_WRITES_PER_MIN = 40  # a child answering by hand cannot save results faster than this
+MAX_EVENTS_PER_MIN = 120  # hints, tries and reveals come faster than results, but not this fast
+ACTS = ('wrong', 'hint', 'show', 'again', 'right')
+PUBLIC_URL = os.environ.get('PUBLIC_URL', f'http://localhost:{PORT}').rstrip('/')
+ISSUER_NAME = os.environ.get('ISSUER_NAME', 'ComputingSG')
+ISSUER_ID = PUBLIC_URL + '/issuer.json'
+KEY_URL = PUBLIC_URL + '/issuer/key.json'
+STATUS_URL = PUBLIC_URL + '/status/1'
+OB_CONTEXT = ['https://www.w3.org/ns/credentials/v2', 'https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json']
 
 
 def emails_from_env(name):
@@ -68,6 +88,21 @@ def init():
           email TEXT NOT NULL, topic TEXT NOT NULL, qid TEXT NOT NULL,
           status TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0, help INTEGER NOT NULL DEFAULT 0,
           updated_at INTEGER NOT NULL, PRIMARY KEY(email, topic, qid));
+        -- learning-process record (Primary): append-only, hash-chained per pupil
+        CREATE TABLE IF NOT EXISTS learners(email TEXT PRIMARY KEY, salt TEXT NOT NULL, created_at INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS events(
+          email TEXT NOT NULL, seq INTEGER NOT NULL, ts INTEGER NOT NULL, topic TEXT NOT NULL, qid TEXT NOT NULL,
+          act TEXT NOT NULL, status TEXT NOT NULL DEFAULT '', prev TEXT NOT NULL, h TEXT NOT NULL, PRIMARY KEY(email, seq));
+        CREATE TABLE IF NOT EXISTS anchors(
+          id INTEGER PRIMARY KEY AUTOINCREMENT, created_at INTEGER NOT NULL, root TEXT NOT NULL, leaves INTEGER NOT NULL,
+          rules TEXT NOT NULL, ots BLOB, ots_state TEXT NOT NULL DEFAULT 'none');
+        CREATE TABLE IF NOT EXISTS anchor_leaves(
+          anchor_id INTEGER NOT NULL, email TEXT NOT NULL, commit_hash TEXT NOT NULL, seq INTEGER NOT NULL, head TEXT NOT NULL,
+          leaf TEXT NOT NULL, path TEXT NOT NULL, PRIMARY KEY(anchor_id, email));
+        CREATE TABLE IF NOT EXISTS credentials(
+          id TEXT PRIMARY KEY, idx INTEGER NOT NULL UNIQUE, email TEXT, code TEXT NOT NULL, issued_at INTEGER NOT NULL,
+          issued_by TEXT NOT NULL, jwt TEXT, revoked INTEGER NOT NULL DEFAULT 0);
+        CREATE TRIGGER IF NOT EXISTS events_no_update BEFORE UPDATE ON events BEGIN SELECT RAISE(ABORT, 'events are append-only'); END;
         ''')
         if 'track' not in [x['name'] for x in c.execute('PRAGMA table_info(roster)')]:
             c.execute("ALTER TABLE roster ADD COLUMN track TEXT NOT NULL DEFAULT 'pri'")  # databases from before sections existed
@@ -88,6 +123,75 @@ def secret():
 
 
 SECRET = None
+ISSUER_KEY = None  # private JWK, made once and kept in DATA_DIR/issuer_key.json
+
+
+def issuer_key():
+    p = DATA_DIR / 'issuer_key.json'
+    if not p.exists():
+        k = P.rsa_generate(2048)
+        p.write_text(json.dumps(k))
+        os.chmod(p, 0o600)
+    return json.loads(p.read_text())
+
+
+def issuer_profile():
+    return {'@context': OB_CONTEXT, 'id': ISSUER_ID, 'type': ['Profile'], 'name': ISSUER_NAME, 'url': PUBLIC_URL,
+            'description': 'SG Maths Thinkers: maths-thinking enrichment. Badges describe how a pupil learns, judged by published rules and awarded by a teacher.'}
+
+
+def achievement(code):
+    b = HB.CATALOGUE[code]
+    return {'id': f'{PUBLIC_URL}/achievements/{code}.json', 'type': ['Achievement'], 'achievementType': 'Competency',
+            'name': b['name'], 'description': b['description'], 'criteria': {'narrative': b['criteria']},
+            'tag': ['maths thinking', 'learning process', 'Primary'] + (['thinking habit'] if b['kind'] == 'habit' else ['learning disposition'])}
+
+
+def iso(ts):
+    return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(ts))
+
+
+def status_list_jwt(c):
+    revoked = [r['idx'] for r in c.execute('SELECT idx FROM credentials WHERE revoked=1')]
+    now = int(time.time())
+    vc = {'@context': ['https://www.w3.org/ns/credentials/v2'], 'id': STATUS_URL,
+          'type': ['VerifiableCredential', 'BitstringStatusListCredential'], 'issuer': ISSUER_ID, 'validFrom': iso(now),
+          'credentialSubject': {'id': STATUS_URL + '#list', 'type': 'BitstringStatusList', 'statusPurpose': 'revocation',
+                                'encodedList': P.encode_status_list(revoked)}}
+    return P.jwt_sign(ISSUER_KEY, {**vc, 'iss': ISSUER_ID, 'jti': STATUS_URL, 'nbf': now}, KEY_URL)
+
+
+def learner_salt(c, email, create=False):
+    r = c.execute('SELECT salt FROM learners WHERE email=?', (email,)).fetchone()
+    if r:
+        return r['salt']
+    if not create:
+        return None
+    salt = secrets.token_hex(32)
+    c.execute('INSERT INTO learners(email,salt,created_at) VALUES(?,?,?)', (email, salt, int(time.time())))
+    return salt
+
+
+def load_events(c, email):
+    return [dict(r) for r in c.execute('SELECT seq,ts,topic,qid,act,status,prev,h FROM events WHERE email=? ORDER BY seq', (email,))]
+
+
+def habit_report(c, email):
+    ev = load_events(c, email)
+    res = HB.evaluate(ev, MANIFEST)
+    awarded = [{'id': r['id'], 'code': r['code'], 'issuedAt': r['issued_at'], 'revoked': bool(r['revoked'])}
+               for r in c.execute('SELECT id,code,issued_at,revoked FROM credentials WHERE email=? ORDER BY issued_at', (email,))]
+    badges = [{**HB.CATALOGUE[k], **v} for k, v in res.items()]
+    return {'rules': HB.RULES['version'], 'rulesHash': HB.RULES_HASH, 'log': {'events': len(ev), 'head': ev[-1]['h'] if ev else P.GENESIS},
+            'badges': badges, 'awarded': awarded}
+
+
+def forget_learner(c, email):
+    """Deleting a pupil's data: the log, the salt (so on-chain and in-badge hashes can no longer be tied to them)
+    and their anchor proofs go; badges are revoked and their copies deleted, keeping only the revocation bit."""
+    for t in ('events', 'learners', 'anchor_leaves'):
+        c.execute(f'DELETE FROM {t} WHERE email=?', (email,))
+    c.execute('UPDATE credentials SET revoked=1, jwt=NULL, email=NULL WHERE email=?', (email,))
 
 
 def make_session(email):
@@ -129,7 +233,8 @@ def verify_google(credential, nonce=None):
     return d['email'].lower(), d.get('name') or ''
 
 
-STATIC_OK = re.compile(r'^/(index\.html|login\.html|css/[\w.\-]+|js/[\w./\-]+|img/[\w./\-]+|favicon\.svg|\.nojekyll)?$')
+STATIC_OK = re.compile(r'^/(index\.html|login\.html|verify\.html|css/[\w.\-]+|js/[\w./\-]+|img/[\w./\-]+|favicon\.svg|\.nojekyll)?$')
+PUBLIC_STATIC = ('/verify.html', '/js/verify.js', '/favicon.svg', '/img/favicon.svg')  # open to anyone checking a badge
 MIME = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
         '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon'}
 
@@ -185,7 +290,39 @@ class H(BaseHTTPRequestHandler):
         p = urllib.parse.urlparse(self.path)
         if p.path.startswith('/api/'):
             return self.api('GET', p)
+        if self.public(p.path):
+            return
         return self.static(p.path)
+
+    def public(self, path):
+        """What a verifier needs, open to anyone and to other sites (CORS): issuer, key, revocation list, achievements."""
+        cors = {'Access-Control-Allow-Origin': '*'}
+        if path == '/issuer.json':
+            self.send_json(200, issuer_profile(), cors); return True
+        if path in ('/issuer/key.json', '/.well-known/jwks.json'):
+            pub = P.public_jwk(ISSUER_KEY)
+            self.send_json(200, pub if path == '/issuer/key.json' else {'keys': [pub]}, cors); return True
+        if path == '/status/1':
+            with closing(db()) as c:
+                b = status_list_jwt(c).encode()
+            self.send_response(200)
+            for k, v in {'Content-Type': 'application/vc+jwt', 'Content-Length': str(len(b)), 'Cache-Control': 'max-age=60', **cors}.items():
+                self.send_header(k, v)
+            self.end_headers(); self.wfile.write(b); return True
+        m = re.match(r'^/achievements/([a-z-]{3,40})\.json$', path)
+        if m:
+            if m.group(1) in HB.CATALOGUE:
+                self.send_json(200, {'@context': OB_CONTEXT, **achievement(m.group(1))}, cors)
+            else:
+                self.send_json(404, {'error': 'unknown achievement'}, cors)
+            return True
+        if path == '/rules/habits.json':
+            b = HB.RULES_BYTES
+            self.send_response(200)
+            for k, v in {'Content-Type': 'application/json', 'Content-Length': str(len(b)), **cors}.items():
+                self.send_header(k, v)
+            self.end_headers(); self.wfile.write(b); return True
+        return False
 
     def do_POST(self):
         self.api('POST', urllib.parse.urlparse(self.path))
@@ -204,7 +341,7 @@ class H(BaseHTTPRequestHandler):
             # signed-out visitors get only the sign-in page; lessons, scripts and images stay locked
             if path in ('/', '/index.html'):
                 path = '/login.html'
-            elif path not in ('/favicon.svg', '/img/favicon.svg'):
+            elif path not in PUBLIC_STATIC:
                 self.send_error(401)
                 return
         f = ROOT / ('index.html' if path == '/' else path.lstrip('/'))
@@ -248,8 +385,24 @@ class H(BaseHTTPRequestHandler):
                 return self.progress(method, u, q)
             if path == '/api/me/data' and method == 'DELETE':
                 with closing(db()) as c:
-                    c.execute('DELETE FROM progress WHERE email=?', (u['email'],)); c.execute('DELETE FROM users WHERE email=?', (u['email'],)); c.commit()
+                    c.execute('DELETE FROM progress WHERE email=?', (u['email'],)); c.execute('DELETE FROM users WHERE email=?', (u['email'],))
+                    forget_learner(c, u['email']); c.commit()
                 return self.send_json(200, {'ok': True})
+            if path == '/api/events' and method == 'POST':
+                return self.events(u)
+            if path == '/api/me/habits' and method == 'GET':
+                with closing(db()) as c:
+                    return self.send_json(200, habit_report(c, u['email']))
+            if path == '/api/me/bundle' and method == 'GET':
+                with closing(db()) as c:
+                    return self.send_json(200, self.bundle(c, u['email']), {'Content-Disposition': 'attachment; filename="learning-record.json"'})
+            if path == '/api/me/credential' and method == 'GET':
+                cid = (q.get('id') or [''])[0]
+                with closing(db()) as c:
+                    r = c.execute('SELECT jwt FROM credentials WHERE id=? AND email=?', (cid, u['email'])).fetchone()
+                if not r or not r['jwt']:
+                    return self.send_json(404, {'error': 'no such badge'})
+                return self.send_json(200, {'jwt': r['jwt']})
             if path.startswith('/api/admin/'):
                 if u['role'] != 'admin':
                     return self.send_json(403, {'error': 'teachers only'})
@@ -332,6 +485,110 @@ class H(BaseHTTPRequestHandler):
                 c.commit(); return self.send_json(200, {'ok': True})
         self.send_json(405, {'error': 'method'})
 
+    def events(self, u):
+        """Append learning-process events (Primary topics only). The server sets the time and the hash chain;
+        a solve reported as 'first' is recorded as 'later' if this pupil had help or a wrong try on it since
+        their last solve, so the log cannot claim more independence than it shows."""
+        d = self.body()
+        items = d.get('items') or []
+        if not isinstance(items, list) or not 0 < len(items) <= 50:
+            raise ValueError('bad items')
+        email, now = u['email'], int(time.time())
+        with closing(db()) as c:
+            c.execute('BEGIN IMMEDIATE')
+            recent = c.execute('SELECT COUNT(*) FROM events WHERE email=? AND ts>?', (email, now - 60)).fetchone()[0]
+            if recent + len(items) > MAX_EVENTS_PER_MIN:
+                c.rollback(); raise ValueError('too fast')
+            salt = learner_salt(c, email, create=True)
+            last = c.execute('SELECT seq,h FROM events WHERE email=? ORDER BY seq DESC LIMIT 1', (email,)).fetchone()
+            seq, prev = (last['seq'], last['h']) if last else (0, P.GENESIS)
+            for it in items:
+                topic, qid, act = str(it.get('topic', '')), str(it.get('qid', '')), str(it.get('act', ''))
+                info = MANIFEST.get(topic)
+                if act not in ACTS or not ID_RE.match(topic) or not ID_RE.match(qid) or not info or qid not in info['q']:
+                    c.rollback(); raise ValueError('bad event')
+                if u['role'] == 'student' and info['t'] != u['track']:
+                    c.rollback(); raise ValueError('that topic is not in your section')
+                if 'h' not in info:
+                    continue  # the process record covers Primary 1 to 6 only, for now
+                status = ''
+                if act == 'right':
+                    status = str(it.get('status', ''))
+                    if status not in ('first', 'later'):
+                        c.rollback(); raise ValueError('bad status')
+                    if status == 'first':
+                        since = c.execute("SELECT MAX(seq) FROM events WHERE email=? AND topic=? AND qid=? AND act='right'", (email, topic, qid)).fetchone()[0] or 0
+                        if c.execute("SELECT 1 FROM events WHERE email=? AND topic=? AND qid=? AND seq>? AND act IN ('wrong','hint','show','again')", (email, topic, qid, since)).fetchone():
+                            status = 'later'
+                seq += 1
+                ev = {'seq': seq, 'ts': now, 'topic': topic, 'qid': qid, 'act': act, 'status': status}
+                h = P.event_hash(prev, ev)
+                c.execute('INSERT INTO events(email,seq,ts,topic,qid,act,status,prev,h) VALUES(?,?,?,?,?,?,?,?,?)', (email, seq, now, topic, qid, act, status, prev, h))
+                prev = h
+            c.commit()
+        return self.send_json(200, {'ok': True, 'seq': seq, 'head': prev})
+
+    def bundle(self, c, email):
+        """Everything needed to check this pupil's record without trusting the server: the log, the salt that ties
+        it to them, and for each daily anchor the Merkle path to the root that was timestamped on Bitcoin."""
+        salt = learner_salt(c, email)
+        anchors = []
+        for r in c.execute('SELECT a.id,a.created_at,a.root,a.rules,a.ots,a.ots_state,l.seq,l.head,l.leaf,l.path,l.commit_hash FROM anchor_leaves l JOIN anchors a ON a.id=l.anchor_id WHERE l.email=? ORDER BY a.id', (email,)):
+            anchors.append({'anchor': r['id'], 'at': iso(r['created_at']), 'root': r['root'], 'rulesHash': r['rules'], 'seq': r['seq'],
+                            'head': r['head'], 'leaf': r['leaf'], 'path': json.loads(r['path']), 'commit': r['commit_hash'],
+                            'ots': base64.b64encode(r['ots']).decode() if r['ots'] else None, 'otsState': r['ots_state']})
+        return {'format': 'sgctxmath-learning-record/1', 'issuer': ISSUER_ID, 'learner': {'email': email, 'salt': salt,
+                'commit': P.learner_commit(salt, email) if salt else None}, 'rules': HB.RULES['version'], 'rulesHash': HB.RULES_HASH,
+                'hashing': 'h_n = sha256(h_(n-1) + "|" + canonical JSON of {seq,ts,topic,qid,act,status}); h_0 = 64 zeros. '
+                           'leaf = sha256(0x00 "sgx-leaf|" commit "|" head "|" seq); node = sha256(0x01 left right) on raw bytes.',
+                'events': load_events(c, email), 'anchors': anchors}
+
+    def award(self, c, email, code, teacher):
+        """A teacher awards a badge. The server checks the rule is met, then signs an Open Badges 3.0 credential."""
+        row = c.execute("SELECT track FROM roster WHERE email=? AND role='student'", (email,)).fetchone()
+        if not row:
+            return self.send_json(404, {'error': 'unknown student'})
+        if code not in HB.CATALOGUE:
+            raise ValueError('unknown badge')
+        if c.execute('SELECT 1 FROM credentials WHERE email=? AND code=? AND revoked=0', (email, code)).fetchone():
+            raise ValueError('already awarded')
+        ev = load_events(c, email)
+        res = HB.evaluate(ev, MANIFEST)[code]
+        if not res['met']:
+            raise ValueError('the rule for this badge is not met yet')
+        salt = learner_salt(c, email)
+        commit = P.learner_commit(salt, email)
+        anchor = c.execute('SELECT a.id,a.created_at,a.root,a.ots_state,l.seq,l.head FROM anchor_leaves l JOIN anchors a ON a.id=l.anchor_id WHERE l.email=? ORDER BY a.id DESC LIMIT 1', (email,)).fetchone()
+        now = int(time.time())
+        idx = (c.execute('SELECT MAX(idx) FROM credentials').fetchone()[0] or 0) + 1
+        if idx >= P.STATUS_BITS:
+            raise ValueError('status list full')
+        cid = 'urn:uuid:' + str(uuid.uuid4())
+        id_salt = secrets.token_hex(16)
+        log_line = f"Event log of {len(ev)} entries with head {ev[-1]['h']}; judged by rules {HB.RULES['version']} (sha256 {HB.RULES_HASH}, published at {PUBLIC_URL}/rules/habits.json)."
+        if anchor:
+            log_line += f" The log up to entry {anchor['seq']} (head {anchor['head']}) is in Merkle root {anchor['root']}, timestamped with OpenTimestamps on {iso(anchor['created_at'])[:10]}."
+        cred = {
+            '@context': OB_CONTEXT, 'id': cid, 'type': ['VerifiableCredential', 'OpenBadgeCredential'],
+            'issuer': {'id': ISSUER_ID, 'type': ['Profile'], 'name': ISSUER_NAME, 'url': PUBLIC_URL},
+            'validFrom': iso(now), 'name': HB.CATALOGUE[code]['name'],
+            'credentialSubject': {
+                'id': 'urn:sgx:learner:' + commit, 'type': ['AchievementSubject'],
+                'identifier': [{'type': 'IdentityObject', 'identityHash': 'sha256$' + hashlib.sha256((email + id_salt).encode()).hexdigest(),
+                                'identityType': 'emailAddress', 'hashed': True, 'salt': id_salt}],
+                'achievement': achievement(code)},
+            'evidence': [
+                {'type': ['Evidence'], 'name': 'How this was shown', 'genre': 'Learning process record',
+                 'narrative': HB.narrative(code, res) + ' Awarded by a teacher after reviewing the record.'},
+                {'type': ['Evidence'], 'name': 'Tamper-evident record', 'genre': 'Hash commitment', 'description': log_line}],
+            'credentialStatus': {'id': f'{STATUS_URL}#{idx}', 'type': 'BitstringStatusListEntry', 'statusPurpose': 'revocation',
+                                 'statusListIndex': str(idx), 'statusListCredential': STATUS_URL},
+        }
+        token = P.jwt_sign(ISSUER_KEY, {**cred, 'iss': ISSUER_ID, 'sub': cred['credentialSubject']['id'], 'nbf': now, 'jti': cid}, KEY_URL)
+        c.execute('INSERT INTO credentials(id,idx,email,code,issued_at,issued_by,jwt) VALUES(?,?,?,?,?,?,?)', (cid, idx, email, code, now, teacher['email'], token))
+        c.commit()
+        return self.send_json(200, {'ok': True, 'id': cid, 'jwt': token})
+
     def admin(self, method, path, u, q):
         with closing(db()) as c:
             if path == '/api/admin/overview' and method == 'GET':
@@ -376,8 +633,22 @@ class H(BaseHTTPRequestHandler):
                     return self.send_json(404, {'error': 'unknown student'})
                 for t in ('progress', 'users', 'roster'):
                     c.execute(f'DELETE FROM {t} WHERE email=?', (email,))
+                forget_learner(c, email)
                 c.commit()
                 return self.send_json(200, {'ok': True})
+            if path == '/api/admin/habits' and method == 'GET':
+                email = (q.get('email') or [''])[0].lower()
+                if not c.execute("SELECT 1 FROM roster WHERE email=? AND role='student'", (email,)).fetchone():
+                    return self.send_json(404, {'error': 'unknown student'})
+                return self.send_json(200, {'email': email, **habit_report(c, email)})
+            if path == '/api/admin/award' and method == 'POST':
+                d = self.body()
+                return self.award(c, str(d.get('email', '')).lower(), str(d.get('code', '')), u)
+            if path == '/api/admin/revoke' and method == 'POST':
+                d = self.body()
+                cur = c.execute('UPDATE credentials SET revoked=1 WHERE id=?', (str(d.get('id', '')),))
+                c.commit()
+                return self.send_json(200 if cur.rowcount else 404, {'ok': bool(cur.rowcount)})
             if path == '/api/admin/roster' and method == 'DELETE':
                 email = (q.get('email') or [''])[0].lower()
                 c.execute("DELETE FROM roster WHERE email=? AND role='student'", (email,))
@@ -386,9 +657,10 @@ class H(BaseHTTPRequestHandler):
 
 
 def main():
-    global SECRET
+    global SECRET, ISSUER_KEY
     init()
     SECRET = secret()
+    ISSUER_KEY = issuer_key()
     print(f'serving on :{PORT}  client id set: {bool(CLIENT_ID)}  admins: {len(ADMINS)}', file=sys.stderr)
     ThreadingHTTPServer(('0.0.0.0', PORT), H).serve_forever()
 

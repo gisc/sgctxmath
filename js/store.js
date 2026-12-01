@@ -74,6 +74,29 @@ export async function pullAndMerge(extra) {
   note('saved');
 }
 
+// ---- learning-process events (Primary 1 to 6) ----
+// Every hint, wrong try, worked solution, retry and solve is sent to the server, which keeps an append-only,
+// hash-chained log per pupil. Signed-out use sends nothing. The app says which topics are logged.
+let logTopic = () => false;
+export function setEventFilter(fn) { logTopic = fn; }
+let evq = [], evTimer = null;
+export function logEvent(topic, qid, act, status) {
+  if (!signedIn || !logTopic(topic) || !isValid(topic, qid)) return;
+  evq.push(status ? { topic, qid, act, status } : { topic, qid, act });
+  clearTimeout(evTimer);
+  evTimer = setTimeout(flushEvents, 800);
+}
+async function flushEvents() {
+  if (!evq.length) return;
+  const items = evq.splice(0, 50);
+  try { await api('POST', '/api/events', { items }); }
+  catch (e) {
+    if (/server 4(00|03)/.test(String(e.message))) return; // refused; retrying cannot help
+    evq.unshift(...items); setTimeout(flushEvents, 15000);
+  }
+  if (evq.length) flushEvents();
+}
+
 export function topicScore(topic) { return scoreFrom((load()[topic.id] || {}), scoredQs(topic)); }
 export function scoreFrom(recs, qs) {
   let pts = 0, done = 0, first = 0, later = 0, shown = 0;

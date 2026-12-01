@@ -58,6 +58,13 @@ for (const t of ALL_TOPICS) {
   if (t.level !== 'p4' && !t.id.startsWith(t.level)) { bad++; console.log('FAIL id without level prefix: ' + t.id); }
   if (t.level === 'p4' && /^(p[1-6]|s[1-3])t?\d/.test(t.id)) { bad++; console.log('FAIL P4 id looks prefixed: ' + t.id); }
 }
+// Thinking habits: every Primary page has one or two habits from the fixed list, and no Secondary page has any yet.
+import { HABITS, TOPIC_HABITS } from './js/habits.js';
+for (const t of ALL_TOPICS) {
+  const h = TOPIC_HABITS[t.id];
+  if (t.track === 'pri' && (!h || !h.length || h.length > 2 || h.some(x => !HABITS[x]) || new Set(h).size !== h.length)) { bad++; console.log('FAIL thinking habits for ' + t.id + ': ' + JSON.stringify(h)); }
+  if (t.track !== 'pri' && h) { bad++; console.log('FAIL habits on a non-Primary page: ' + t.id); }
+}
 // Framing: nothing in visible text names China or Chinese history. (Chinese New Year is a Singapore festival and is allowed.)
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 const walk = d => readdirSync(d).flatMap(f => { const p = d + '/' + f; return statSync(p).isDirectory() ? walk(p) : [p]; });

@@ -1,5 +1,5 @@
 import { fmt, parseNum, sameNum, norm, parseSet, sameSet, parsePair, parseIneq, sameIneq, showIneq, parseExpr, sameExpr } from './format.js';
-import { getQ, setQ } from './store.js';
+import { getQ, setQ, logEvent } from './store.js';
 import { leoFace } from './art.js';
 
 const PRAISE = ['Well done!', 'Spot on!', 'Excellent thinking!', 'Shiok! You got it!', 'Brilliant!', 'Correct — great work!', 'Steady lah! Correct!'];
@@ -165,6 +165,7 @@ export function renderQuestion(q, n, topicId, onChange) {
   hintBtn.addEventListener('click', () => {
     if (locked) return;
     helped = true; showBtn.style.display = '';
+    logEvent(topicId, q.id, 'hint');
     say('try', 'A little help', q.hint ? `<b>Hint:</b> ${fmt(q.hint)}` : 'Read the question again slowly. What is it asking for? Look at the <b>Remember</b> cards above.', 'Using a hint is fine. The star counts a little less than solving it on your own.');
   });
   againBtn.addEventListener('click', resetQ);
@@ -191,6 +192,7 @@ export function renderQuestion(q, n, topicId, onChange) {
       return;
     }
     tries++;
+    logEvent(topicId, q.id, 'wrong');
     showBtn.style.display = '';
     // No red/green on single answers while the child is still thinking: that would let guessing work.
     if (tries >= 3) { finish('shown', true); return; }
@@ -222,6 +224,7 @@ export function renderQuestion(q, n, topicId, onChange) {
     const rank = { first: 3, later: 2, shown: 1 };
     const keep = prev && rank[prev.status] > rank[status] ? prev.status : status;
     setQ(topicId, q.id, { status: keep, tries, help: keep !== 'first' });
+    logEvent(topicId, q.id, status === 'shown' ? 'show' : 'right', status === 'shown' ? '' : status);
     showAnswers();
     checkBtn.style.display = 'none'; hintBtn.style.display = 'none';
     againBtn.style.display = status === 'first' ? 'none' : '';
@@ -258,6 +261,7 @@ export function renderQuestion(q, n, topicId, onChange) {
   }
   function resetQ() {
     locked = false; tries = Math.max(tries, 1); helped = true; // a retry never counts as 'on your own'
+    logEvent(topicId, q.id, 'again');
     checkBtn.style.display = ''; hintBtn.style.display = ''; againBtn.style.display = 'none'; showBtn.textContent = 'Show me how'; showBtn.style.display = '';
     fb.className = 'feedback'; fb.innerHTML = '';
     if (q.type === 'mcq') { resp.clear(); body.querySelectorAll('.opt').forEach(x => { x.disabled = false; x.className = 'opt' + (Array.isArray(q.answer) ? ' multi' : ''); }); }

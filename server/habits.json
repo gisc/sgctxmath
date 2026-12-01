@@ -1,0 +1,42 @@
+{
+ "pattern": {
+  "name": "Spot the pattern",
+  "kid": "I look for what repeats or grows, then use the rule."
+ },
+ "diagram": {
+  "name": "Draw it out",
+  "kid": "I draw a model, a line or a picture to see the problem."
+ },
+ "backwards": {
+  "name": "Work backwards",
+  "kid": "I start from the end and undo each step."
+ },
+ "cases": {
+  "name": "List every case",
+  "kid": "I count or list in order so I miss nothing and count nothing twice."
+ },
+ "suppose": {
+  "name": "Suppose and adjust",
+  "kid": "I try a value, see how far off it is, then adjust."
+ },
+ "reshape": {
+  "name": "See it another way",
+  "kid": "I regroup numbers or move parts of shapes to make it easier."
+ },
+ "unknown": {
+  "name": "Name the unknown",
+  "kid": "I give the unknown a letter or a box and write what I know."
+ },
+ "reason": {
+  "name": "Reason step by step",
+  "kid": "I use clues and rules, one sure step at a time."
+ },
+ "extremes": {
+  "name": "Think about the extremes",
+  "kid": "I ask what happens in the worst or the biggest case."
+ },
+ "model": {
+  "name": "Model real life",
+  "kid": "I turn a real situation, like trains or work, into maths."
+ }
+}

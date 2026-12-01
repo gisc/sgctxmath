@@ -25,6 +25,23 @@ node tools/make_manifest.mjs                                 # after adding or r
 ```
 Without the server (for example on GitHub Pages) the site still works; progress stays in the browser and sign-in is hidden.
 
+## Thinking habits, learning record and badges (Primary 1 to 6)
+Badges here describe **how** a pupil learns (process and enduring habits), not how much they got right.
+
+- **Thinking habits.** Every P1–P6 topic carries one or two of ten habits (Spot the pattern, Draw it out, Work backwards, List every case, Suppose and adjust, See it another way, Name the unknown, Reason step by step, Think about the extremes, Model real life): `js/habits.js`, checked by `tests.mjs`, copied into `server/manifest.json` and `server/habits.json`.
+- **Learning record.** For signed-in pupils the app sends each `hint`, `wrong` try, worked solution (`show`), retry (`again`) and solve (`right`) to `POST /api/events`. The server stamps the time and appends it to an **append-only, hash-chained** log per pupil (`server/proof.py`). A solve sent as "on your own" is stored as "with help" if the log shows help or a wrong try since the last solve. Signed-out use logs nothing; Secondary is not logged yet.
+- **Evidence rules.** `server/habit_rules.json` (versioned; its SHA-256 goes into every badge and it is public at `/rules/habits.json`) defines six process badges (Keeps going, Thinks it through, Learns from help, Tries again, Steady practice, Many ways of thinking) and one badge per habit. `server/habits.py` evaluates them. Pupils see their progress at `#/habits`; teachers see it on each student's page.
+- **Badges.** A teacher awards a badge only when its rule is met (the server re-checks). The server signs an **Open Badges 3.0** `OpenBadgeCredential` as a VC-JWT with **RS256** (the standard's minimum algorithm), using a key it makes on first start (`DATA_DIR/issuer_key.json`, keep it backed up and private). The badge holds a salted hash of the pupil's e-mail, never the e-mail. Revocation uses a signed **Bitstring Status List** at `/status/1`. The issuer profile, public key and achievements are at `/issuer.json`, `/issuer/key.json` (also `/.well-known/jwks.json`) and `/achievements/<code>.json`. Set `PUBLIC_URL` (and optionally `ISSUER_NAME`) before issuing: it is written into every badge.
+- **Daily anchor.** `tools/anchor.py` (cron, once a day) puts each changed log's head into a Merkle tree and timestamps the 32-byte root with **OpenTimestamps** on Bitcoin (`pip install opentimestamps-client`; free, no wallet). Run `tools/anchor.py --upgrade` a few hours later to complete the Bitcoin proofs. Only the root leaves the server.
+- **Checking.** `verify.html` is public (also with `REQUIRE_LOGIN=1`). It checks a badge's signature, issuer, dates and revocation in the browser, can match an e-mail to the badge, and checks a pupil's downloaded learning record (`GET /api/me/bundle`): hash chain, pseudonym and Merkle path to each anchored root, with the files for `ots verify`.
+- **Deleting data** (by the pupil or a teacher) deletes the log and the salt, so anchored hashes can no longer be tied to the pupil, and revokes their badges.
+- **Limit.** Answers are still checked in the browser, so a badge shows practice habits backed by a record that cannot be quietly changed, not an exam result. Thresholds are a first judgement and have not been tested with learners.
+
+```
+DATA_DIR=./data PUBLIC_URL=https://maths.example.sg python3 tools/anchor.py            # daily
+DATA_DIR=./data PUBLIC_URL=https://maths.example.sg python3 tools/anchor.py --upgrade  # a few hours later
+```
+
 ## Levels and sections
 
 - Levels: P1 to P6 (Primary section) and S1 (Secondary section; S2 and S3 are shown as "coming later"). The picker is the home page; each level has its own route (`#/p1` ... `#/s1`).
