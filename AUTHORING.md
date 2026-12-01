@@ -4,7 +4,7 @@ Read this whole file before writing a unit. **`js/content/unit1.js` is the gold 
 
 ## 1. What we are building
 An interactive, self-checking web version of a P4 maths-thinking course for Singapore pupils (age 9–10).
-- The topic list comes from a copyrighted Chinese workbook. **Do not translate or copy its text, questions, numbers, stories or pictures.** Use its pages (kept outside this repository) only to understand **which skills and problem types** each topic covers and how hard they get. Then write **your own** explanations, stories and questions with **different numbers and situations**, set in Singapore.
+- The topic list comes from a copyrighted maths-thinking workbook. **Do not translate or copy its text, questions, numbers, stories or pictures.** Use its pages (kept outside this repository) only to understand **which skills and problem types** each topic covers and how hard they get. Then write **your own** explanations, stories and questions with **different numbers and situations**, set in Singapore.
 - Maths Story pages must be **original Singapore stories** too (the owner's decision): Sports Day relay plan (S1), counting the NDP contingent (S2), and HDB addresses like #05-12 as "two numbers, one place" (S3). Do not retell foreign history or legends.
 
 ## 2. Files you may touch

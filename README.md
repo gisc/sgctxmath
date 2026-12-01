@@ -1,4 +1,4 @@
-# SG Maths Thinkers · enrichment for P4 learners
+# SG Maths Thinkers · maths-thinking enrichment, Primary 1 to Secondary 1
 
 Interactive maths-thinking practice for curious Primary 4 learners in Singapore, with hints, worked solutions, topic levels (Core, Stretch, Challenge), and optional Google sign-in so a teacher can follow progress.
 
@@ -24,6 +24,15 @@ tools/run_checks.sh                                          # answer keys, veri
 node tools/make_manifest.mjs                                 # after adding or renaming questions
 ```
 Without the server (for example on GitHub Pages) the site still works; progress stays in the browser and sign-in is hidden.
+
+## Levels and sections
+
+- Levels: P1 to P6 (Primary section) and S1 (Secondary section; S2 and S3 are shown as "coming later"). The picker is the home page; each level has its own route (`#/p1` ... `#/s1`).
+- Topic ids: P4 keeps its original ids (`t01`, `L1`, `CZ` ...) so saved progress is unchanged. Every other level is prefixed (`p1t01`, `s1t01`).
+- Each student is assigned to Primary or Secondary. Seed with `STUDENT_EMAILS=a@x.com,b@x.com:sec` (no suffix means Primary); admins change it on the dashboard roster. The server refuses results for topics outside a student's section. Hiding the other section in the page is only a visibility choice, since all content is in one bundle.
+- Every page has a Core / Stretch / Challenge label and a "good to know first" line (`js/content/info.js`; P4 in `js/levels.js`).
+- Add a level: content in `js/content/`, catalog in `js/courses.js`, labels in `info.js`, then `node tools/make_manifest.mjs`.
+- Run every check: `sh tools/run_checks.sh` (needs `pip install sympy` for the S1 verifiers).
 
 ## Contents
 All 14 units are complete: 26 numbered topics (plus a few "Maths in Life" and story pages) and about 280 practice questions. Topics are numbered 1 to 26 in a suggested order from easier to harder ideas. Difficulty varies by strand, so treat the order as a recommended path, not a strict ranking. Saved progress is keyed by stable topic ids, so renumbering never loses it.

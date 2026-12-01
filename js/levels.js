@@ -3,11 +3,12 @@
 //   stretch   a new idea, introduced step by step
 //   challenge needs several ideas together and some patience
 // They describe difficulty, not a syllabus. Only a learner trying the topic can confirm the fit.
-export const LEVELS = {
+export const DIFFICULTY = {
   core: { label: 'Core', blurb: 'Builds on ideas you already know.' },
   stretch: { label: 'Stretch', blurb: 'A new idea, explained step by step.' },
   challenge: { label: 'Challenge', blurb: 'Uses several ideas together. Take your time.' },
 };
+import { MORE_INFO } from './content/info.js';
 export const TOPIC_INFO = {
   t01: { level: 'stretch', needs: 'Dividing whole numbers, decimals to 3 places' },
   t02: { level: 'stretch', needs: 'Comparing decimals, Topic 14' },
@@ -41,6 +42,7 @@ export const TOPIC_INFO = {
   t25: { level: 'challenge', needs: 'Counting carefully, Venn diagrams are explained inside' },
   t26: { level: 'challenge', needs: 'Division with remainders' },
   CZ: { level: 'challenge', needs: 'Units 1 to 12' },
+  ...MORE_INFO,
 };
 // Everyone starts at the first topic in the list.
 export const START_HERE = ['t06'];

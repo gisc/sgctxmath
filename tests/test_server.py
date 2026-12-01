@@ -6,7 +6,7 @@ from pathlib import Path
 
 tmp = tempfile.mkdtemp()
 os.environ.update(DATA_DIR=tmp, GOOGLE_CLIENT_ID='test-client', ADMIN_EMAILS='teacher@example.com',
-                  STUDENT_EMAILS='kid1@example.com,kid2@example.com', REQUIRE_LOGIN='1')
+                  STUDENT_EMAILS='kid1@example.com,kid2@example.com,sec1@example.com:sec', REQUIRE_LOGIN='1')
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'server'))
 import server as S  # noqa: E402
 
@@ -162,6 +162,55 @@ class T(unittest.TestCase):
                 with self.assertRaises(ValueError): real.verify_google('x')
         finally:
             urllib.request.urlopen = orig
+
+    def test_sections_primary_and_secondary(self):
+        p, s, t = C(), C(), C(); p.login('kid1@example.com'); s.login('sec1@example.com'); t.login('teacher@example.com')
+        self.assertEqual(p.req('GET', '/api/me')[1]['user']['track'], 'pri')
+        self.assertEqual(s.req('GET', '/api/me')[1]['user']['track'], 'sec')
+        put = lambda c, topic, qid: c.req('PUT', '/api/progress', {'items': [{'topic': topic, 'qid': qid, 'status': 'first', 'tries': 0, 'help': False}]})[0]
+        q_pri, q_sec = S.MANIFEST['p1t01']['q'][0], S.MANIFEST['s1t01']['q'][0]
+        self.assertEqual(S.MANIFEST['p1t01']['t'], 'pri'); self.assertEqual(S.MANIFEST['s1t01']['t'], 'sec'); self.assertEqual(S.MANIFEST['t01']['t'], 'pri')
+        self.assertEqual(put(p, 'p1t01', q_pri), 200)
+        self.assertEqual(put(p, 's1t01', q_sec), 400)   # a Primary student cannot save Secondary results
+        self.assertEqual(put(s, 's1t01', q_sec), 200)
+        self.assertEqual(put(s, 'p1t01', q_pri), 400)   # and the other way round
+        self.assertEqual(put(s, 't01', 'a'), 400)
+        self.assertEqual(put(p, 't01', 'a'), 200)       # original P4 ids still work
+        ov = {x['email']: x for x in t.req('GET', '/api/admin/overview')[1]['students']}
+        self.assertEqual(ov['kid1@example.com']['track'], 'pri'); self.assertEqual(ov['sec1@example.com']['track'], 'sec')
+        self.assertIn('s1t01', ov['sec1@example.com']['topics'])
+        self.assertEqual(t.req('GET', '/api/admin/student?email=sec1@example.com')[1]['track'], 'sec')
+        # the teacher assigns sections; students cannot
+        self.assertEqual(p.req('POST', '/api/admin/track', {'email': 'kid1@example.com', 'track': 'sec'})[0], 403)
+        self.assertEqual(t.req('POST', '/api/admin/track', {'email': 'kid1@example.com', 'track': 'middle'})[0], 400)
+        self.assertEqual(t.req('POST', '/api/admin/track', {'email': 'nobody@example.com', 'track': 'sec'})[0], 404)
+        self.assertEqual(t.req('POST', '/api/admin/track', {'email': 'teacher@example.com', 'track': 'sec'})[0], 404)  # teachers have no section
+        self.assertEqual(t.req('POST', '/api/admin/roster', {'email': 'new.sec@example.com', 'track': 'sec'})[0], 200)
+        self.assertEqual(t.req('POST', '/api/admin/roster', {'email': 'bad.sec@example.com', 'track': 'x'})[0], 400)
+        n = C(); n.login('new.sec@example.com'); self.assertEqual(n.req('GET', '/api/me')[1]['user']['track'], 'sec')
+        self.assertEqual(t.req('POST', '/api/admin/track', {'email': 'new.sec@example.com', 'track': 'pri'})[0], 200)
+        self.assertEqual(n.req('GET', '/api/me')[1]['user']['track'], 'pri')   # takes effect on the next request
+        # results saved earlier stay when the section changes
+        self.assertEqual(t.req('POST', '/api/admin/track', {'email': 'sec1@example.com', 'track': 'pri'})[0], 200)
+        self.assertEqual(s.req('GET', '/api/progress')[1]['progress']['s1t01'][q_sec]['status'], 'first')
+        t.req('POST', '/api/admin/track', {'email': 'sec1@example.com', 'track': 'sec'})
+
+    def test_image_subfolders_are_served_and_unknown_paths_are_not(self):
+        a = C(); a.login('kid1@example.com')
+        self.assertEqual(a.req('GET', '/img/p1/hero.webp')[0], 200)
+        self.assertEqual(a.req('GET', '/img/../server/server.py')[0], 404)
+        self.assertEqual(a.req('GET', '/img/p1/../../server/server.py')[0], 404)
+
+    def test_old_database_gets_section_column(self):
+        import subprocess, sqlite3
+        d = tempfile.mkdtemp()
+        con = sqlite3.connect(Path(d) / 'progress.db')
+        con.executescript("CREATE TABLE roster(email TEXT PRIMARY KEY, role TEXT NOT NULL, name TEXT, added_at INTEGER); INSERT INTO roster VALUES('old@example.com','student','Old',1);")
+        con.commit(); con.close()
+        code = "import sys; sys.path.insert(0, %r); import server as S; S.init(); S.init(); import sqlite3; r=sqlite3.connect(S.DATA_DIR/'progress.db').execute(\"select email,track from roster order by email\").fetchall(); print(r)" % str(Path(__file__).resolve().parent.parent / 'server')
+        out = subprocess.run([sys.executable, '-c', code], env={**os.environ, 'DATA_DIR': d, 'STUDENT_EMAILS': 'x@example.com:sec', 'ADMIN_EMAILS': 'teacher@example.com'}, capture_output=True, text=True)
+        self.assertIn("('old@example.com', 'pri')", out.stdout, out.stderr)
+        self.assertIn("('x@example.com', 'sec')", out.stdout)
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

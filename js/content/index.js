@@ -13,4 +13,12 @@ import unit10 from './unit10.js';
 import unit11 from './unit11.js';
 import unit12 from './unit12.js';
 import unit13 from './unit13.js';
-export const TOPICS = { ...unit1, ...unit2, ...unit3, ...unit4, ...unit4b, ...unit5, ...unit6, ...unit6b, ...unit7, ...unit8, ...unit9, ...unit10, ...unit11, ...unit12, ...unit13 };
+import { TOPICS as P1 } from './p1/index.js';
+import { TOPICS as P2 } from './p2/index.js';
+import { TOPICS as P3 } from './p3/index.js';
+import { TOPICS as P5 } from './p5/index.js';
+import { TOPICS as P6 } from './p6/index.js';
+import { TOPICS as S1 } from './s1/index.js';
+// P4 keeps its original topic ids (t01...). Every other level's ids carry the level prefix (p1t01, s1t01), so ids never clash.
+export const P4 = { ...unit1, ...unit2, ...unit3, ...unit4, ...unit4b, ...unit5, ...unit6, ...unit6b, ...unit7, ...unit8, ...unit9, ...unit10, ...unit11, ...unit12, ...unit13 };
+export const TOPICS = { ...P4, ...P1, ...P2, ...P3, ...P5, ...P6, ...S1 };

@@ -30,7 +30,15 @@ async function api(method, url, body) {
   if (!r.ok) throw new Error('server ' + r.status);
   return r.json();
 }
+// Every marked question on a page: the follow-ups under each type card, then the topic practice.
+// Self-check proof questions carry no stars and are kept on this device only.
+export const scoredQs = topic => [...(topic.types || []).flatMap(x => x.practice || []), ...(topic.practice || [])].filter(q => q.type !== 'proof');
+// The app tells the store which topic/question ids exist, so a stale local result can never block a whole upload.
+let isValid = () => true;
+export function setValidator(fn) { isValid = fn; }
 function push(items) {
+  items = items.filter(i => i.status !== 'proof' && isValid(i.topic, i.qid));
+  if (!items.length) return;
   queue.push(...items);
   clearTimeout(timer);
   timer = setTimeout(flush, 600);
@@ -39,7 +47,10 @@ async function flush() {
   if (!queue.length) return;
   const items = queue.splice(0, 400);
   try { await api('PUT', '/api/progress', { items }); note('saved'); }
-  catch { queue.unshift(...items); note('offline'); setTimeout(flush, 15000); }
+  catch (e) {
+    if (/server 4(00|03)/.test(String(e.message))) { note('rejected'); return; } // the server refused these results; retrying cannot help
+    queue.unshift(...items); note('offline'); setTimeout(flush, 15000);
+  }
 }
 // Merge server and device records: the better result per question wins; anything better here is uploaded.
 export async function pullAndMerge(extra) {
@@ -56,14 +67,14 @@ export async function pullAndMerge(extra) {
   if (extra) merge(extra);
   for (const [t, qs] of Object.entries(local)) for (const [id, r] of Object.entries(qs)) {
     const rr = (remote[t] || {})[id];
-    if (!rr || RANK[r.status] > RANK[rr.status]) up.push({ topic: t, qid: id, ...r });
+    if (r.status !== 'proof' && (!rr || RANK[r.status] > RANK[rr.status])) up.push({ topic: t, qid: id, ...r });
   }
   save(local);
   if (up.length) push(up);
   note('saved');
 }
 
-export function topicScore(topic) { return scoreFrom((load()[topic.id] || {}), topic.practice || []); }
+export function topicScore(topic) { return scoreFrom((load()[topic.id] || {}), scoredQs(topic)); }
 export function scoreFrom(recs, qs) {
   let pts = 0, done = 0, first = 0, later = 0, shown = 0;
   for (const q of qs) {
