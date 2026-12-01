@@ -1,13 +1,13 @@
 # SG Maths Thinkers · maths-thinking enrichment, Primary 1 to Secondary 1
 
-Interactive maths-thinking practice for curious Primary 4 learners in Singapore, with hints, worked solutions, topic levels (Core, Stretch, Challenge), and optional Google sign-in so a teacher can follow progress.
+Interactive maths-thinking practice for curious learners from Primary 1 to Secondary 1 in Singapore, with hints, worked solutions, topic levels (Core, Stretch, Challenge), and optional Google sign-in so a teacher can follow progress.
 
 - 🔍 **Let's Explore**: worked examples revealed one step at a time
 - 💡 **Remember**: the key ideas in a few sentences
 - ✏️ **Practise**: questions rated ★ to ★★★. A wrong try gives a hint without marking individual answers; a third wrong try shows the worked solution. Results are kept as *on your own*, *with help* or *solution seen*
 - ⭐ **Stars** per topic. Signed out: saved only in the browser. Signed in: saved to the class server
 
-Questions, stories and illustrations are **original** and set in everyday Singapore life (kopitiam, prata shop, MRT, HDB estates). The topic sequence is modelled on the contents list of a P4 maths-thinking workbook. No text or images from that book are reproduced.
+Questions, stories and illustrations are **original** and set in everyday Singapore life (kopitiam, prata shop, MRT, HDB estates). Topics run from easier to harder ideas.
 
 ## Sign-in, class list and teacher dashboard
 `server/server.py` (Python standard library + SQLite) serves the site and a small API.
