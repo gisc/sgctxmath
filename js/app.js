@@ -151,7 +151,7 @@ function renderHome() {
   <section class="guide">
     <h3>Where should I start?</h3>
     <p>Every topic shows its level. <span class="lvl core">Core</span> builds on ideas you already know. <span class="lvl stretch">Stretch</span> is a new idea, explained step by step. <span class="lvl challenge">Challenge</span> uses several ideas together.</p>
-    <p>Start at Topic 1 and work down the list, or jump to any topic. Each topic lists what to know first. The order follows the workbook's sequence, so some topics are easier or harder than their neighbours.</p>
+    <p>Start at Topic 1 and work down the list, or jump to any topic. Each topic lists what to know first. Topics are ordered from foundations to challenge, so working down the list builds up step by step.</p>
   </section>
   ${L.parts.map(p => `
     <div class="part-head"><span class="tag" style="background:${p.color};white-space:nowrap">${stage(p)}</span><div><h2>${p.title}</h2><p>${p.blurb}</p></div></div>

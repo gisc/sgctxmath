@@ -34,7 +34,7 @@ function areaModel(cols, rows, { k = 3, fills } = {}) {
   return svg(`0 0 ${W + 60} ${H + 44}`, g, 'Area model', `style="max-width:${W + 80}px"`);
 }
 
-/* ===================== Topic 17: Drawing Diagrams to Calculate ===================== */
+/* ===================== Topic 14: Drawing Diagrams to Calculate ===================== */
 const t17 = {
   id: 'p5t17',
   title: 'Drawing Diagrams to Calculate',
@@ -162,7 +162,7 @@ const S2 = {
       hint: 'Think in groups of 6 children. With the first plan, 6 children get 15 rambutans; with the second, 6 children get 16.',
       solution: ['For every 6 children: plan 1 gives 15, plan 2 gives 16, so plan 2 uses 1 more per group of 6.', 'Plan 2 uses 10 − 2 = 8 more rambutans in total, so there are 8 groups of 6 = <b>48</b> children.', 'Rambutans: 48 ÷ 2 × 5 + 10 = <b>130</b>. Check: 48 ÷ 3 × 8 + 2 = 130 ✓.'] },
   ],
-  adult: '<b>About this story:</b> "excess and shortage" problems are among the oldest puzzles in mathematics, appearing in old texts in many cultures, often as poems about sharing fruit. This page retells the idea around a Singapore family. <b>Syllabus link:</b> model drawing (P4–P6); P4 Topic 17 (Excess and Shortage) introduced the method, and this page revisits it with harder variations. <b>Enrichment</b> level.<br><b>Discussion:</b> ask children to write their own sharing puzzle for a friend, then check it has a whole-number answer.',
+  adult: '<b>About this story:</b> "excess and shortage" problems are among the oldest puzzles in mathematics, appearing in old texts in many cultures, often as poems about sharing fruit. This page retells the idea around a Singapore family. <b>Syllabus link:</b> model drawing (P4–P6); P4 Topic 9 (Excess and Shortage) introduced the method, and this page revisits it with harder variations. <b>Enrichment</b> level.<br><b>Discussion:</b> ask children to write their own sharing puzzle for a friend, then check it has a whole-number answer.',
 };
 
 export default { p5t17: t17, p5S2: S2 };

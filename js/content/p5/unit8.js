@@ -25,7 +25,7 @@ function road(len, la, lb, { mid = 'meet', w = 340 } = {}) {
 }
 const Y = '#ffc94a', P = '#ff8fb1', G = '#7fd4cf', V = '#c3b5ff';
 
-/* ===================== Topic 20: Journey Problems with Equations ===================== */
+/* ===================== Topic 15: Journey Problems with Equations ===================== */
 const t20 = {
   id: 'p5t20',
   title: 'Journey Problems with Equations',
@@ -91,7 +91,7 @@ const t20 = {
   adult: '<b>Syllabus link:</b> speed is not in the current MOE primary syllabus, and <b>algebraic equations are P6</b>. This page is <b>enrichment</b>: children name an unknown (a box or a letter) and solve simple linear equations by reasoning ("4 lots of ▢ make 2"). They can also solve every question with bar models.<br><b>Common mistakes:</b> averaging two speeds directly (question c); forgetting the head start in time (b, e); following the dog back and forth (f).<br><b>Tip:</b> ask your child to say each equation as a sentence: "time going plus time coming back equals two hours".',
 };
 
-/* ===================== Topic 21: Heads and Legs with Equations ===================== */
+/* ===================== Topic 16: Heads and Legs with Equations ===================== */
 const t21 = {
   id: 'p5t21',
   title: 'Heads and Legs with Equations',

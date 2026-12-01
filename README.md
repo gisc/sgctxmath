@@ -30,7 +30,7 @@ Without the server (for example on GitHub Pages) the site still works; progress 
 - Levels: P1 to P6 (Primary section) and S1 (Secondary section; S2 and S3 are shown as "coming later"). The picker is the home page; each level has its own route (`#/p1` ... `#/s1`).
 - Topic ids: P4 keeps its original ids (`t01`, `L1`, `CZ` ...) so saved progress is unchanged. Every other level is prefixed (`p1t01`, `s1t01`).
 - Each student is assigned to Primary or Secondary. Seed with `STUDENT_EMAILS=a@x.com,b@x.com:sec` (no suffix means Primary); admins change it on the dashboard roster. The server refuses results for topics outside a student's section. Hiding the other section in the page is only a visibility choice, since all content is in one bundle.
-- Every page has a Core / Stretch / Challenge label and a "good to know first" line (`js/content/info.js`; P4 in `js/levels.js`).
+- Topics in each level are sequenced Foundations, Building Up, Challenge (S1 keeps its chapter order, which already builds up). Every page has a Core / Stretch / Challenge label and a "good to know first" line (`js/content/info.js`; P4 in `js/levels.js`).
 - Add a level: content in `js/content/`, catalog in `js/courses.js`, labels in `info.js`, then `node tools/make_manifest.mjs`.
 - Run every check: `sh tools/run_checks.sh` (needs `pip install sympy` for the S1 verifiers).
 

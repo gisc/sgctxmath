@@ -78,7 +78,7 @@ function oddDiamonds(n) { // L-shaped layers: 1, 3, 5, ... dots
 // balance scale picture with labels
 const scale = (l, r, tilt = 0) => svg('-10 0 340 250', A.balance(l, r, tilt), `Balance: ${l} against ${r}`, 'style="max-width:300px"');
 
-/* ===================== Topic 12: Spreading the News Fastest ===================== */
+/* ===================== Topic 19: Spreading the News Fastest ===================== */
 const t12 = {
   id: 'p5t12',
   title: 'Spreading the News Fastest',
@@ -144,7 +144,7 @@ const t12 = {
   adult: '<b>Syllabus link:</b> P5 number patterns and whole-number multiplication. Repeated doubling is the first look at <b>powers of 2</b> (formally in secondary school), so the topic is <b>enrichment</b>.<br><b>Common mistakes:</b> forgetting to subtract the person who started; multiplying minutes by the number of people instead of counting rounds; stopping one round too early.<br><b>Tip:</b> act it out in class. One child "calls" another by tapping their shoulder, and everyone tapped joins in. Children are always surprised how quickly the whole class is reached.',
 };
 
-/* ===================== Topic 13: Winning Strategies ===================== */
+/* ===================== Topic 20: Winning Strategies ===================== */
 const t13 = {
   id: 'p5t13',
   title: 'Winning Strategies',
@@ -209,7 +209,7 @@ const t13 = {
   adult: '<b>Syllabus link:</b> division with remainder (P3–P4) and working backwards. Strategy games are <b>enrichment</b>; they appear in olympiad papers and develop systematic reasoning (an early taste of game theory).<br><b>Common mistakes:</b> using m instead of m + 1; forgetting the "last one loses" adjustment; trying to "win quickly" instead of keeping control.<br><b>Tip:</b> play the games with real sticks or sweets before revealing the rule. Let children discover the losing positions (4, 8, 12, …) themselves.',
 };
 
-/* ===================== Topic 14: Number Patterns in Shapes ===================== */
+/* ===================== Topic 18: Number Patterns in Shapes ===================== */
 const t14 = {
   id: 'p5t14',
   title: 'Number Patterns in Shapes',

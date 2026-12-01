@@ -40,7 +40,7 @@ function hexagon() {
 const garden = () => blocks([[0, 0, 1, 2, 'A'], [1, 1, 2, 1, 'B'], [1, 0, 1, 1, 'C'], [2, 0, 1, 1, 'D']], { label: 'Garden plan: bed A on the left, B across the top right, C and D below B', maxw: 260 });
 const sgMap = () => blocks([[0, 0, 1, 2, 'W'], [1, 1, 1, 1, 'N'], [2, 1, 1, 1, 'NE'], [3, 0, 1, 2, 'E'], [1, 0, 2, 1, 'C']], { label: 'A simple map of five regions: West, North, North-East, East and Central', maxw: 300 });
 
-/* ===================== Topic 24: Colouring Maps ===================== */
+/* ===================== Topic 17: Colouring Maps ===================== */
 const t24 = {
   id: 'p5t24',
   title: 'Colouring Maps',

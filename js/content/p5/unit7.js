@@ -23,7 +23,7 @@ function grassBars(rows, { unit = 1.6 } = {}) {
   return svg(`0 0 340 ${y - 8}`, g, 'Bar model of grass at the start and grass that grew', 'style="max-width:360px"');
 }
 
-/* ===================== Topic 18: Taking the Whole Job as 1 ===================== */
+/* ===================== Topic 21: Taking the Whole Job as 1 ===================== */
 const t18 = {
   id: 'p5t18',
   title: 'Taking the Whole Job as 1',
@@ -88,7 +88,7 @@ const t18 = {
   adult: '<b>Syllabus link:</b> adding, subtracting and dividing fractions (P5–P6). "Work" problems with rates are <b>enrichment</b> in primary school and common in GEP and olympiad papers.<br><b>Common mistakes:</b> adding the times (6 + 3 days) instead of the rates; forgetting to subtract a leak; in turn-taking problems, assuming the last turn is a full hour.<br><b>Tip:</b> the "choose a real job size" check (the LCM of the times) turns every fraction problem into whole numbers and builds confidence.',
 };
 
-/* ===================== Topic 19: Grass That Keeps Growing ===================== */
+/* ===================== Topic 22: Grass That Keeps Growing ===================== */
 const t19 = {
   id: 'p5t19',
   title: 'Grass That Keeps Growing',

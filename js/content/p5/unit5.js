@@ -34,7 +34,7 @@ const COUS = [[0, 1500], [10, 0], [14, 600]];
 const RAVI = [[0, 0], [30, 4500]], DAD = [[10, 0], [20, 4500]];
 const hGraph = () => graph([{ pts: HAFIZ, color: '#0f9d94', label: 'Hafiz', lp: 1 }], { xmax: 36, ymax: 2800, xstep: 6, ystep: 400, label: 'Graph of Hafiz\'s distance from home' });
 
-/* ===================== Topic 15: Reading Journey Graphs ===================== */
+/* ===================== Topic 12: Reading Journey Graphs ===================== */
 const t15 = {
   id: 'p5t15',
   title: 'Reading Journey Graphs',
@@ -105,7 +105,7 @@ const t15 = {
   adult: '<b>Syllabus link:</b> reading line graphs is P4–P5 data analysis; distance–time relationships (speed) are <b>no longer in the MOE primary syllabus</b>, so this topic is <b>enrichment</b>, using metres per minute to keep the numbers friendly.<br><b>Common mistakes:</b> reading a flat part as "slow" instead of "stopped"; forgetting to include stopping time in average speed; mixing up "distance from home" with "distance travelled".<br><b>Tip:</b> ask children to tell the story of a graph in words before doing any calculation.',
 };
 
-/* ===================== Topic 16: Catching Up ===================== */
+/* ===================== Topic 13: Catching Up ===================== */
 const t16 = {
   id: 'p5t16',
   title: 'Catching Up',
