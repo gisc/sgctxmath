@@ -65,7 +65,7 @@ const t20 = {
   skills: ['Draw the queue', 'Count yourself once', 'From the front and from the back'],
   img: { src: 'img/p2/t20-banner.webp', alt: 'Pupils queue with trays at a school canteen stall while a smiling stall assistant serves rice, noodles and fruit; classmates eat at round tables behind.' },
   explore: {
-    setup: 'Pupils queue at the school canteen. Chloe is <b>6th from the front</b> and <b>4th from the back</b>. How many pupils are in the queue?',
+    setup: 'Pupils queue at the school canteen and wait their turn. Chloe is <b>6th from the front</b> and <b>4th from the back</b>. How many pupils are in the queue?',
     img: { src: 'img/p2/t20-explore.webp', alt: 'In the school canteen Chloe turns and waves while holding a tray, with classmates in the queue in front of her at the food counter and others behind her.' },
     art: () => queue(9, { hl: [6], label: 'A queue of 9 pupils; the 6th from the front, who is also 4th from the back, is highlighted' }),
     steps: [
@@ -266,7 +266,7 @@ const L5 = {
   skills: ['Doubling', 'Count the folds', 'Very fast growth'],
   img: { src: 'img/p2/l5-banner.webp', alt: 'Four pupils fold coloured paper in a craft lesson: a paper plane, a frog, a crane and a fox, with stacks of paper and scissors on the table.' },
   explore: {
-    setup: 'Wei Ming and Chloe take turns folding a sheet of paper in half. After each fold they count the layers. How many layers are there after <b>5</b> folds?',
+    setup: 'Wei Ming and Chloe take turns folding a sheet of paper in half. After each fold they count the layers. It gets harder each time, but they keep trying. How many layers are there after <b>5</b> folds?',
     img: { src: 'img/p2/l5-explore.webp', alt: 'Wei Ming and Chloe press down a sheet of white paper folded many times on a round table, with coloured paper squares and a paper crane and boat nearby.' },
     steps: [
       { who: 'weiming', text: 'One fold: 2 layers. Two folds: 4 layers.' },

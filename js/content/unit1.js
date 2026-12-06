@@ -28,6 +28,7 @@ const t01 = {
   title: 'Decimals That Stop and Decimals That Go On',
   intro: 'Some divisions finish neatly. Others go on and on forever! Learn to spot the difference and write never-ending decimals the smart way.',
   skills: ['Division', 'Decimals', 'Patterns'],
+  img: { src: 'img/p4/t01-banner.webp', alt: 'A mother in an HDB kitchen pouring pink bandung into a row of equal glasses while her children watch' },
   art: () => svg('0 0 360 210', `
     <rect width="360" height="210" rx="20" fill="#fff0f5"/>
     ${A.bottle(24, 50, { label: '1 L' })}
@@ -39,7 +40,8 @@ const t01 = {
     <text x="262" y="190" font-family="Nunito, sans-serif" font-weight="800" font-size="15" fill="#d6453a">0.333… L ∞</text>`, 'A 1-litre bottle of bandung shared among 4 cups and among 3 cups'),
   explore: {
     setup: 'Mdm Lee makes <b>1 litre</b> of bandung (rose syrup milk) and shares it equally among her children.',
-    art: () => svg('0 0 340 300', `<rect width="340" height="300" rx="20" fill="#eef8ff"/>
+    img: { src: 'img/p4/t01-explore.webp', alt: 'Aisyah and Wei Ming at a dining table looking at a big bottle of pink bandung and some empty glasses' },
+    svgArt: () => svg('0 0 340 300', `<rect width="340" height="300" rx="20" fill="#eef8ff"/>
       ${A.bottle(150, 40, { label: '1 L' })}
       ${kid('aisyah', { x: 70, y: 150, s: .8, pose: 'wave' })}${kid('weiming', { x: 270, y: 150, s: .8, mood: 'think', pose: 'think' })}`, 'Aisyah and Wei Ming with the bandung bottle'),
     steps: [
@@ -104,9 +106,11 @@ const t02 = {
   title: 'Comparing Recurring Decimals',
   intro: 'Which is bigger, [[r:0.(3)]] or 0.33? It\'s a closer race than you think! Learn a sure-fire way to compare decimals that go on forever.',
   skills: ['Place value', 'Comparing', 'Ordering'],
+  img: { src: 'img/p4/t02-banner.webp', alt: 'Pupils in a classroom holding up cards to compare them while their teacher smiles' },
   art: () => svg('-10 0 340 250', `<rect x="-10" width="340" height="250" rx="20" fill="#f1edff"/>${A.balance('0.33', '0.333…', 7)}`, 'A balance scale comparing 0.33 and 0.333…'),
   explore: {
     setup: 'In a class game, each pupil draws a number card. <b>The bigger number wins!</b> Chloe draws [[r:0.(3)]] and Arjun draws 0.33.',
+    img: { src: 'img/p4/t02-explore.webp', alt: 'Chloe and Arjun each holding up a card in a classroom game' },
     art: () => svg('0 0 340 300', `<rect width="340" height="300" rx="20" fill="#fff6e4"/>
       <g transform="translate(40 20) rotate(-6)"><rect width="110" height="70" rx="12" fill="#fff" stroke="${A.ink}" stroke-width="3"/><text x="55" y="48" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="30" fill="#ff6b5b">0.3̇</text></g>
       <g transform="translate(190 20) rotate(5)"><rect width="110" height="70" rx="12" fill="#fff" stroke="${A.ink}" stroke-width="3"/><text x="55" y="48" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="30" fill="#0f9d94">0.33</text></g>
@@ -175,10 +179,12 @@ const t03 = {
   title: 'Proper Fractions, Improper Fractions and Mixed Numbers',
   intro: 'At the prata shop, every prata is cut into equal pieces. What happens when you eat <i>more</i> than one whole prata? Meet improper fractions and mixed numbers!',
   skills: ['Fractions', 'Mixed numbers', 'Converting'],
+  img: { src: 'img/p4/t03-banner.webp', alt: 'A prata cook flipping roti prata on a griddle, with plates of prata and curry' },
   art: prataArt,
   explore: {
     setup: 'At the prata shop, Uncle Raju cuts every roti prata into <b>4 equal pieces</b>. Each piece is [[f:1/4]] of a prata.',
-    art: () => svg('0 0 340 300', `<rect width="340" height="300" rx="20" fill="#fff4dd"/>
+    img: { src: 'img/p4/t03-explore.webp', alt: 'Aisyah and Wei Ming at a hawker centre table with roti prata cut into quarters' },
+    svgArt: () => svg('0 0 340 300', `<rect width="340" height="300" rx="20" fill="#fff4dd"/>
       <rect x="0" y="0" width="340" height="60" rx="20" fill="#ffd8a8"/><path d="M0 40 h340" stroke="#ff6b5b" stroke-width="10" stroke-dasharray="26 14"/>
       ${kid('aisyah', { x: 85, y: 110, s: .9, pose: 'wave' })}${kid('weiming', { x: 255, y: 110, s: .9, pose: 'cheer' })}
       ${A.table(30, 210, 280)}${A.prata(100, 198, 4, 1, 34)}${A.prata(240, 198, 4, 0, 34)}`, 'Aisyah and Wei Ming at the prata shop'),
@@ -251,9 +257,11 @@ const t04 = {
   title: 'Using Letters to Stand for Numbers',
   intro: 'What if you don\'t know a number yet? Give it a letter! Letters let us write rules that work for <i>any</i> number.',
   skills: ['Patterns', 'Expressions', 'Substitution'],
+  img: { src: 'img/p4/t04-banner.webp', alt: 'A kopitiam uncle serving kaya toast sets with soft-boiled eggs and kopi' },
   art: toastArt,
   explore: {
     setup: 'At the kopitiam, one kaya toast set (toast, soft-boiled eggs and a drink) costs <b>$4</b>.',
+    img: { src: 'img/p4/t04-explore.webp', alt: 'Chloe at a kopitiam table thinking about a kaya toast set with eggs and kopi' },
     art: () => svg('0 0 340 300', `<rect width="340" height="300" rx="20" fill="#eafaf0"/>
       <rect x="40" y="18" width="260" height="56" rx="12" fill="#fff" stroke="${A.ink}" stroke-width="3"/>
       <text x="170" y="44" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="18" fill="#0f9d94">KOPITIAM MENU</text>
@@ -331,10 +339,12 @@ const L1 = {
   title: 'Spread the Risk',
   intro: 'Why do people say "don\'t put all your eggs in one basket"? A kueh delivery on a rainy day shows us why.',
   skills: ['Reasoning', 'Sharing equally', 'Real life'],
+  img: { src: 'img/p4/l1-banner.webp', alt: 'Children making ondeh-ondeh, kueh lapis and pineapple tarts in a community centre kitchen' },
   art: L1art,
   explore: {
     setup: 'After a baking class at the community centre, Wei Ming, Aisyah and Arjun have made <b>12 ondeh-ondeh</b>, <b>12 pieces of kueh lapis</b> and <b>12 pineapple tarts</b>. They will share them equally among their <b>3 families</b>. It has just rained, and the path home is slippery!',
-    art: () => svg('0 0 340 300', `<rect width="340" height="300" rx="20" fill="#e2f3ff"/>
+    img: { src: 'img/p4/l1-explore.webp', alt: 'Wei Ming, Aisyah and Arjun carrying boxes of kueh along a wet path between HDB blocks after rain' },
+    svgArt: () => svg('0 0 340 300', `<rect width="340" height="300" rx="20" fill="#e2f3ff"/>
       ${A.cloud(30, 20, .9)}${A.cloud(220, 34, .7)}
       <path d="M0 200 q170 -30 340 0 v100 h-340z" fill="#9edcaa"/><path d="M60 300 q60 -80 140 -100 q60 -10 140 -4 v104z" fill="#e9d8b8"/>
       ${A.puddle(250, 262, 100)}

@@ -153,7 +153,7 @@ const t13 = {
   img: { src: 'img/p5/t13-banner.webp', alt: 'A grandfather and grandson playing a board game with stones at a void deck table' },
   explore: {
     img: { src: 'img/p5/t13-explore.webp', alt: 'Two children playing a take-away game with a pile of sweets at a school carnival booth' },
-    setup: 'At the school carnival, Hafiz runs a game stall. There are <b>30 ice-cream sticks</b>. Two players take turns removing <b>1, 2 or 3</b> sticks. Whoever takes the <b>last stick</b> wins a prize. Hafiz always seems to win… what is his secret?',
+    setup: 'At the school carnival, Hafiz runs a game stall to raise money for a children\'s charity. There are <b>30 ice-cream sticks</b>. Two players take turns removing <b>1, 2 or 3</b> sticks. Whoever takes the <b>last stick</b> wins a prize. Hafiz always seems to win… what is his secret?',
     steps: [
       { who: 'aisyah', mood: 'think', text: 'Let\'s work backwards. If it is my turn and there are 1, 2 or 3 sticks left, I take them all and win. But if <b>4</b> are left, whatever I take (1, 2 or 3), my opponent takes the rest. 4 is a <b>losing</b> number for whoever must move!' },
       { who: 'leo', text: 'Here\'s the trick. Whatever your opponent takes, you take enough to make the round add up to <b>4</b>: they take 1, you take 3; they take 2, you take 2; they take 3, you take 1. Each round removes exactly 4 sticks.' },

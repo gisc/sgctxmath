@@ -93,9 +93,11 @@ const t05 = {
   title: 'Smart Multiplication with the Distributive Law',
   intro: 'Can you work out 15 × 104 in your head? Break a tricky number into friendly parts, and big multiplications become easy!',
   skills: ['Multiplication', 'Mental maths', 'Number sense'],
+  img: { src: 'img/p4/t05-banner.webp', alt: 'Pupils in house T-shirts cheering at the stands of a running track on Sports Day' },
   art: t05art,
   explore: {
     setup: 'For Sports Day, the school orders house T-shirts for the P4 pupils. Each T-shirt costs <b>$15</b>. Wei Ming is helping Mrs Pillai check the bills, but nobody has a calculator!',
+    img: { src: 'img/p4/t05-explore.webp', alt: 'Wei Ming helping Mrs Pillai sort piles of new house T-shirts in the school office' },
     art: () => svg('0 0 340 300', `<rect width="340" height="300" rx="20" fill="#fff6e4"/>
       <path d="M0 0 h340 v52 h-340z" fill="#ffe0a3"/><path d="M14 52 h312" stroke="#ff6b5b" stroke-width="8" stroke-dasharray="22 12"/>
       <text x="170" y="36" text-anchor="middle" ${HEAD} font-size="22" fill="${INK}">SPORTS DAY</text>
@@ -186,9 +188,11 @@ const t06 = {
   title: 'Place Value Puzzles',
   intro: 'A 7 can be worth 7, 70, 700 or even 7000. It all depends on where it sits! Use place value to crack number tricks and digit puzzles.',
   skills: ['Place value', 'Digit puzzles', 'Reasoning'],
+  img: { src: 'img/p4/t06-banner.webp', alt: 'Families at a community centre Family Day fair with booths and balloons' },
   art: t06art,
   explore: {
     setup: 'At the community centre\'s Family Day, Arjun runs a "Maths Magic" booth. He asks Chloe to choose <b>three different digit cards</b>.',
+    img: { src: 'img/p4/t06-explore.webp', alt: 'Arjun showing cards at his Maths Magic booth while Chloe watches, amazed' },
     art: () => svg('0 0 340 300', `<rect width="340" height="300" rx="20" fill="#eafaf0"/>
       <rect x="70" y="14" width="200" height="40" rx="10" fill="#7b61ff" ${S}/><text x="170" y="41" text-anchor="middle" ${HEAD} font-size="20" fill="#fff">MATHS MAGIC ✨</text>
       <rect x="78" y="76" width="184" height="36" rx="18" fill="#fff" ${S}/>

@@ -107,7 +107,7 @@ const t18 = {
   skills: ['Flights = top − bottom', 'Time per flight', 'Work it out for any level'],
   img: { src: 'img/p2/t18-banner.webp', alt: 'A cut-away HDB block: the lift at the void deck is closed off with a barrier and cones, so residents climb the stairs carrying shopping and a pot of orchids.' },
   explore: {
-    setup: 'The lift in Wei Ming\'s HDB block is being repaired. He walks up from level <b>1</b> to level <b>4</b> in <b>6</b> minutes. At the same speed, how long will it take him to walk from level 1 to level <b>7</b>?',
+    setup: 'The lift in Wei Ming\'s HDB block is being repaired. He walks up from level <b>1</b> to level <b>4</b> in <b>6</b> minutes. He is bringing Grandma, who lives on level 7, her packet of lunch. At the same speed, how long will it take him to walk from level 1 to level <b>7</b>?',
     img: { src: 'img/p2/t18-explore.webp', alt: 'Wei Ming, hot and tired in his school uniform, checks his watch on an HDB stair landing while sparrows sit on the ledge.' },
     art: () => floors(7, { mark: [1, 4, 7], label: 'A staircase from level 1 to level 7: 3 flights to level 4 and 6 flights to level 7' }),
     steps: [

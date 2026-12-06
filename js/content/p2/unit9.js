@@ -74,7 +74,7 @@ const t24 = {
   skills: ['How big was the mistake?', 'Fix the answer', 'Work backwards to the number'],
   img: { src: 'img/p2/t24-banner.webp', alt: 'Two pupils at the front desk work in their exercise books with pencils and an eraser, while two classmates write at the desks behind them.' },
   explore: {
-    setup: 'Chloe adds two numbers. She copies <b>36</b> wrongly as <b>63</b> and gets <b>100</b>. What is the correct answer?',
+    setup: 'Chloe adds two numbers and gets <b>100</b>. When she checks her work, she sees that she copied <b>36</b> wrongly as <b>63</b>. She tells her teacher and sets out to fix it. What is the correct answer?',
     img: { src: 'img/p2/t24-explore.webp', alt: 'At her desk, Chloe looks up in surprise as she rubs out a mistake in her exercise book, while Leo the lion cub points at the page.' },
     steps: [
       { who: 'chloe', mood: 'think', text: 'Oh no! Do I need to find the other number first?' },

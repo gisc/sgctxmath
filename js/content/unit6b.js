@@ -63,6 +63,7 @@ const t18 = {
   title: 'Matching Quantities',
   intro: 'Two shopping trips, two receipts, but no price list! Line the purchases up, match what is the same, and the difference tells you the price of one item.',
   skills: ['Comparing', 'Money', 'Bar models'],
+  img: { src: 'img/p4/t18-banner.webp', alt: 'Pupils queuing at the school canteen snack stall with curry puffs and soya milk' },
   art: () => svg('0 0 360 220', panel(360, 220, `
     <rect x="0" y="0" width="360" height="44" fill="${TEAL}"/>
     ${tx(180, 30, 'SCHOOL BOOKSHOP', { size: 20, fill: '#fff', b: true })}
@@ -77,6 +78,7 @@ const t18 = {
     ${tx(180, 204, '3 more pens cost $3.60 more!', { size: 17, fill: '#d6453a', b: true })}`, '#fff8e6'), 'Two sets of pens and notebooks: 3 extra pens cost 3 dollars 60 cents more'),
   explore: {
     setup: 'It rained during recess and the price list at the canteen snack stall got smudged! Four friends still have their receipts. Can they work out the price of <b>one curry puff</b> and <b>one packet of soya milk</b>?',
+    img: { src: 'img/p4/t18-explore.webp', alt: 'Aisyah and Wei Ming comparing receipts at a canteen table on a rainy day' },
     art: () => svg('0 0 340 300', panel(340, 300, `
       <rect x="0" y="0" width="340" height="40" fill="${CORAL}"/>
       ${tx(170, 28, 'SNACKS &amp; DRINKS', { size: 19, fill: '#fff', b: true })}
@@ -260,6 +262,7 @@ const t19 = {
   title: 'Number Patterns with a Common Difference',
   intro: 'Seats in a hall, cans in a stack, money saved each week: when the same amount is added every time, a few clever rules tell you any number in the pattern, and even the total, without listing them all!',
   skills: ['Number patterns', 'Counting jumps', 'Adding in pairs'],
+  img: { src: 'img/p4/t19-banner.webp', alt: 'A school hall with rows of chairs set up for the Children\'s Day concert' },
   art: () => {
     const st = canStack([3, 4, 5, 6, 7], { W: 230, cw: 26, ch: 28 });
     return svg('0 0 360 220', panel(360, 220, `
@@ -272,6 +275,7 @@ const t19 = {
   },
   explore: {
     setup: 'The school hall is being set up for the Children\'s Day concert. Row 1 has <b>12</b> seats, and each row has <b>2 more</b> seats than the row in front of it. There are <b>15</b> rows.',
+    img: { src: 'img/p4/t19-explore.webp', alt: 'Chloe and Arjun arranging rows of chairs in the school hall' },
     art: () => {
       let chairs = '';
       for (let r = 0; r < 5; r++) {
@@ -442,6 +446,7 @@ const S2 = {
   title: 'Counting the NDP Contingent',
   intro: 'How many cadets turned up for the NDP rehearsal? Nobody has time to count them one by one! A few drill commands and the cadets left over in each line-up are all the clues you need.',
   skills: ['Remainders', 'Common multiples', 'List and test'],
+  img: { src: 'img/p4/s2-banner.webp', alt: 'Uniformed-group cadets marching at the Padang beside the Singapore flag' },
   art: () => {
     const mix = [['npcc', 0], ['scout', 2], ['redcross', 3], ['brigade', 1], ['npcc', 4], ['redcross', 0], ['scout', 1], ['brigade', 3], ['npcc', 2], ['scout', 4], ['redcross', 1], ['brigade', 0]];
     let troops = '', k = 0;
@@ -467,6 +472,7 @@ const S2 = {
   explore: {
     title: 'The Story',
     setup: 'It\'s an NDP rehearsal at the <b>Padang</b>! Arjun\'s cousin <b>Kavitha</b> leads a contingent of uniformed-group cadets from the NPCC, Scouts, Red Cross and Boys\' Brigade. Just before the march-past, a sudden shower soaks the attendance sheet of the teacher-in-charge, <b>Mr Gomes</b>. He must report how many cadets are present, and all he knows is that there are <b>between 150 and 200</b>.',
+    img: { src: 'img/p4/s2-explore.webp', alt: 'Mr Gomes holding a rain-soaked clipboard at the Padang while cadets stand in rows behind' },
     art: () => svg('0 0 340 300', panel(340, 300, `
       <rect x="0" y="0" width="340" height="300" fill="#eaf6ff"/>
       <path d="M0 6 Q170 30 340 6" fill="none" stroke="${INK}" stroke-width="1.6"/>

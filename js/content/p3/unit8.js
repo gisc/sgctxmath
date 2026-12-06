@@ -38,7 +38,7 @@ const t22 = {
   skills: ['Undo each step', 'Find the starting number', 'Then do it the right way'],
   img: { src: 'img/p3/t22-banner.webp', alt: 'A teacher marks books at her desk while a boy holding his exercise book scratches his head and other pupils queue behind him' },
   explore: {
-    setup: 'Arjun\'s homework says "multiply a number by <b>6</b>". By mistake he <b>divided</b> by 6 and got <b>7</b>. What is the correct answer?',
+    setup: 'Arjun\'s homework says "multiply a number by <b>6</b>". By mistake he <b>divided</b> by 6 and got <b>7</b>. He spots his own mistake when he checks his work. What is the correct answer?',
     img: { src: 'img/p3/t22-explore.webp', alt: 'Arjun clutches his head in dismay over his open exercise book while Leo the lion cub holds up a small whiteboard with a curved arrow going back' },
     art: () => flow([['÷ 6 (mistake)', '× 6']], 7, { label: 'Flow chart: an unknown number divided by 6 gives 7; undo by multiplying 7 by 6' }),
     steps: [

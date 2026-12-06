@@ -166,6 +166,10 @@ const t16 = {
       template: '{0} times', blanks: [{ answer: 4 }],
       hint: 'How many metres does the father gain in 45 minutes? How many full laps is that?',
       solution: ['Gain: 40 m per minute × 45 = 1800 m.', '1800 ÷ 400 = 4 remainder 200.', 'He overtakes the son <b>4</b> times (at 10, 20, 30 and 40 minutes).'] },
+    { id: 'j', level: 3, type: 'blanks', prompt: 'Wei Ming walks along a straight road. Buses run both ways at the same steady speed, leaving each end at equal intervals. A bus from behind passes him every <b>12</b> minutes, and a bus coming towards him passes every <b>4</b> minutes. Every how many minutes does a bus leave each end?',
+      template: 'every {0} minutes', blanks: [{ answer: 6 }],
+      hint: 'Call the gap between two buses 12 units. A bus from behind closes that gap on Wei Ming at 12 ÷ 12 = 1 unit a minute; a bus from the front closes it at 12 ÷ 4 = 3 units a minute.',
+      solution: ['Gap between buses: 12 units.', 'Bus − Wei Ming = 1 unit a minute (catching up). Bus + Wei Ming = 3 units a minute (meeting).', 'So the bus covers (1 + 3) ÷ 2 = 2 units a minute, and Wei Ming 1 unit a minute.', 'A bus covers the 12-unit gap in 12 ÷ 2 = <b>6 minutes</b>: that is the interval.'] },
   ],
   adult: '<b>Syllabus link:</b> speed is <b>not</b> in the current MOE primary syllabus, so this is <b>enrichment</b>; the reasoning (difference of rates) is excellent preparation for rates in P5 and algebra in P6.<br><b>Common mistakes:</b> adding speeds instead of subtracting; forgetting the head start; on tracks, using the time to catch up once and forgetting to multiply for later laps.<br><b>Tip:</b> act it out in the school hall: two children walking at different paces show the gap shrinking.',
 };

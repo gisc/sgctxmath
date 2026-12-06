@@ -12,7 +12,7 @@ const t22 = {
   skills: ['Draw the queue', 'In front and behind', 'Don\'t count anyone twice'],
   img: { src: 'img/p1/t22-banner.webp', alt: 'An uncle at an ice-cream cart under a big umbrella serves a family in the park.' },
   explore: {
-    setup: 'At the ice-cream cart, Chloe is <b>4th from the front</b> and <b>3rd from the back</b> of the queue. How many people are in the queue?',
+    setup: 'At the ice-cream cart, Chloe waits patiently for her turn. She is <b>4th from the front</b> and <b>3rd from the back</b> of the queue. How many people are in the queue?',
     img: { src: 'img/p1/t22-explore.webp', alt: 'Six children queue at an ice-cream cart in the shade of the trees. The uncle cuts a block of ice cream.' },
     art: () => queue(6, { hl: [4], label: 'A queue of 6 people; the 4th from the front, Chloe, is in red' }),
     steps: [
@@ -82,8 +82,8 @@ const t23 = {
     { id: 'a', level: 1, type: 'blanks', prompt: 'Wei Ming has <b>8</b> stickers. Chloe has <b>4</b>. How many should Wei Ming give Chloe so that they have the same?',
       art: bars([{ name: 'Chloe', segs: [U(4, '#4aa8ff', '4')] }, { name: 'Wei Ming', segs: [U(4, '#4aa8ff', '4'), U(2, '#ff6b5b'), U(2, '#ffd27a')] }], { u: 24, braces: [{ row: 1, from: 4, to: 8, text: '4 more' }], label: 'Bar model: Chloe 4, Wei Ming 8 with an extra 4 split in two' }),
       template: '{0} stickers', blanks: [{ answer: 2 }], hint: 'The difference is 4. Give half.', solution: ['8 − 4 = 4. Half of 4 is 2.', 'He gives <b>2</b>: then both have 6.'] },
-    { id: 'b', level: 1, type: 'blanks', prompt: 'One plate has <b>10</b> kueh and another has <b>6</b>. After moving some so that both plates are the same, how many kueh are on each plate?',
-      template: '{0} kueh', blanks: [{ answer: 8 }], hint: 'Altogether 16. Half each.', solution: ['10 + 6 = 16 kueh altogether.', 'Half of 16 is <b>8</b> on each plate (move 2).'] },
+    { id: 'b', level: 1, type: 'blanks', prompt: 'For Deepavali, Arjun\'s mum fills two plates with murukku for the neighbours. One plate has <b>10</b> and the other has <b>6</b>. After moving some so that both plates are the same, how many murukku are on each plate?',
+      template: '{0} murukku', blanks: [{ answer: 8 }], hint: 'Altogether 16. Half each.', solution: ['10 + 6 = 16 murukku altogether.', 'Half of 16 is <b>8</b> on each plate (move 2).'] },
     { id: 'c', level: 1, type: 'blanks', prompt: 'Arjun has <b>9</b> marbles and Aisyah has <b>3</b>. How many should Arjun give Aisyah so that they have the same?',
       template: '{0} marbles', blanks: [{ answer: 3 }], hint: 'The difference is 6.', solution: ['9 − 3 = 6. Half of 6 is 3.', 'He gives <b>3</b>: both have 6.'] },
     { id: 'd', level: 2, type: 'blanks', prompt: 'After Chloe gives Wei Ming <b>2</b> marbles, they each have <b>7</b>. How many did each of them have at first?',

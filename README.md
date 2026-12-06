@@ -7,7 +7,7 @@ Interactive maths-thinking practice for curious learners from Primary 1 to Secon
 - ✏️ **Practise**: questions rated ★ to ★★★. A wrong try gives a hint without marking individual answers; a third wrong try shows the worked solution. Results are kept as *on your own*, *with help* or *solution seen*
 - ⭐ **Stars** per topic. Signed out: saved only in the browser. Signed in: saved to the class server
 
-Questions, stories and illustrations are **original** and set in everyday Singapore life (kopitiam, prata shop, MRT, HDB estates). Topics run from easier to harder ideas.
+Questions and stories are **original** and set in everyday Singapore life (kopitiam, prata shop, MRT, HDB estates). Scene illustrations at every level (P1 to P6 and Sec 1) are AI-generated; Leo the mascot and all maths diagrams are hand-coded SVG. Topics run from easier to harder ideas.
 
 ## Sign-in, class list and teacher dashboard
 `server/server.py` (Python standard library + SQLite) serves the site and a small API.
@@ -69,7 +69,7 @@ python3 -m http.server   # then open http://localhost:8000
 node tests.mjs           # checks every answer key against the site's own checker
 for f in tools/verify/*.py; do python3 $f | tail -1; done   # independent recomputation
 ```
-Content lives in `js/content/unitN.js`. Illustrations are hand-coded SVG in `js/art.js`.
+Content lives in `js/content/unitN.js`. SVG drawings (Leo and the maths diagrams) are in `js/art.js` and the unit files; AI scene illustrations are in `img/<level>/`.
 
 ### Question types
 - `mcq`: one answer (`answer: 2`) or several (`answer: [0, 2]`)

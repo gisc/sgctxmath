@@ -105,7 +105,7 @@ const t06 = {
   skills: ['Multiplying friends', 'Split to make a friend', 'Dividing in steps'],
   img: { src: 'img/p3/t06-banner.webp', alt: 'Two schoolchildren with backpacks at a provision shop counter watching the shopkeeper uncle stack trays of eggs, with tins and rice sacks around them' },
   explore: {
-    setup: 'Uncle Lim packs eggs for his provision shop. There are <b>25</b> trays, each with <b>4</b> rows of <b>17</b> eggs. How many eggs are there?',
+    setup: 'Uncle Lim packs eggs for his provision shop, and Wei Ming drops by after school to help him count. There are <b>25</b> trays, each with <b>4</b> rows of <b>17</b> eggs. How many eggs are there?',
     img: { src: 'img/p3/t06-explore.webp', alt: 'A smiling shopkeeper uncle lifting a tray of eggs from a stack of egg trays as Wei Ming points at the rows of eggs' },
     steps: [
       { who: 'weiming', mood: 'think', text: '25 × 4 × 17… 25 × 4 first? Or 4 × 17?' },
@@ -170,7 +170,7 @@ const t07 = {
   skills: ['Choose a base', 'Ups and downs', 'Finding an average'],
   img: { src: 'img/p3/t07-banner.webp', alt: 'Children skipping rope at an HDB void deck, with a boy in a red T-shirt jumping while friends turn the rope and cheer' },
   explore: {
-    setup: 'Hafiz skips rope every day for a week. His counts are <b>152, 148, 151, 149, 153, 147</b> and <b>150</b>. How many skips is that altogether?',
+    setup: 'Hafiz skips rope every day for a week. His counts are <b>152, 148, 151, 149, 153, 147</b> and <b>150</b>. He writes down every count honestly, even on the days he did fewer. How many skips is that altogether?',
     img: { src: 'img/p3/t07-explore.webp', alt: 'Hafiz on a park bench with a skipping rope over his shoulder, writing in a notebook with a bar chart as Leo the lion cub watches' },
     steps: [
       { who: 'arjun', mood: 'think', text: 'Seven three-digit numbers. That\'s a lot of carrying!' },

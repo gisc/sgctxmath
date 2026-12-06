@@ -409,7 +409,7 @@ const t06 = {
   img: { src: 'img/p5/t06-banner.webp', alt: 'Pupils in paper detective hats examining number cards with magnifying glasses, with a lion plush on the desk' },
   explore: {
     img: { src: 'img/p5/t06-explore.webp', alt: 'Two children examining a smudged receipt at a neighbourhood provision shop' },
-    setup: 'Mr Kumar\'s provision shop sold <b>72 identical packets</b> of kaya to a school canteen. The receipt got wet: the total shows <b>$□67.9□</b>, with the first and last digits smudged. Every packet costs the same. What was the total?',
+    setup: 'Mr Kumar\'s provision shop sold <b>72 identical packets</b> of kaya to a school canteen. The receipt got wet: the total shows <b>$□67.9□</b>, with the first and last digits smudged. Mr Kumar wants to charge the canteen exactly the right amount, not a cent more. Every packet costs the same. What was the total?',
     steps: [
       { who: 'weiming', mood: 'think', text: 'In cents, the total is a 5-digit number □679□. It must be a multiple of 72, because 72 packets cost the same. But I can\'t divide by 72 without knowing the digits!' },
       { who: 'leo', text: 'Split 72 into <b>8 × 9</b> (they share no common factor). The total must divide by 8 <b>and</b> by 9. Each has a quick test that only needs some of the digits.' },

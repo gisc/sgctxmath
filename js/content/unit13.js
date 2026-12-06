@@ -257,10 +257,12 @@ const CZ = {
   title: 'Mixed Challenge Problems',
   intro: 'You have learnt many problem-solving tools. Now the problems don\'t tell you which tool to use! Read carefully, pick a strategy, and climb to the top.',
   skills: ['Choosing a strategy', 'Mixed problems', 'Checking'],
+  img: { src: 'img/p4/cz-banner.webp', alt: 'Children hiking up a forest trail in Bukit Timah Nature Reserve' },
   art: banner,
   explore: {
     title: 'How to Tackle a Tough Problem',
     setup: 'It is <b>Mathematics Week</b>! The "Problem of the Week" board outside the school hall is about the school\'s trip to the <b>NE Show</b>, a National Day Parade rehearsal that Primary 5 pupils go to watch:<br><i>"Our P5 pupils and teachers went to the show in <b>9</b> buses: coaches with <b>45</b> seats and mini-buses with <b>30</b> seats. There were <b>345</b> people, and every seat was taken. The show started at 6.30 p.m. A coach cost <b>$320</b> to hire and a mini-bus cost <b>$240</b>. How many coaches were there? How much did all the buses cost?"</i>',
+    img: { src: 'img/p4/cz-explore.webp', alt: 'Pupils boarding a coach and a mini-bus at the school gate for the NE Show, with fireworks above' },
     art: exploreScene,
     steps: [
       { who: 'leo', mood: 'teach', text: 'A long problem can look scary. Don\'t panic! Good problem solvers use the same <b>4 steps</b> every time. Let\'s try them on this bus problem.', art: fourSteps },

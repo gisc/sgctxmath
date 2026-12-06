@@ -271,6 +271,7 @@ const t14 = {
   title: 'Boats Going Upstream and Downstream',
   intro: 'A river can give a boat a free push, or slow it right down! Find out how the current changes a boat\'s speed, and use it to solve river-trip puzzles.',
   skills: ['Speed', 'Add and subtract speeds', 'Bar models'],
+  img: { src: 'img/p4/t14-banner.webp', alt: 'Children paddling kayaks on a calm reservoir' },
   art: () => svg('0 0 360 220', panel(360, 220, `
     <circle cx="322" cy="30" r="16" fill="#ffd45c"/>${A.cloud(24, 12, .7)}${A.cloud(190, 8, .55)}
     ${shophouses(4, 60, 7)}
@@ -284,7 +285,8 @@ const t14 = {
     ${tx(286, 214, 'against it: slower', { size: 12, fill: '#b8372d' })}`, '#dff3ff'), 'A bumboat going downstream past shophouses and a kayak going upstream'),
   explore: {
     setup: 'The canoeing CCA is at a river camp. In still water (like a calm reservoir), Wei Ming can paddle at <b>6 km/h</b>. But this river flows at a steady <b>2 km/h</b>. The checkpoint is <b>8 km</b> downstream.',
-    art: () => svg('0 0 340 300', panel(340, 300, `
+    img: { src: 'img/p4/t14-explore.webp', alt: 'Wei Ming paddling a yellow kayak down a gently flowing river' },
+    svgArt: () => svg('0 0 340 300', panel(340, 300, `
       ${A.cloud(20, 10, .6)}${A.cloud(130, 24, .45)}
       <rect y="70" width="340" height="40" fill="#8edb9f"/>
       ${A.tree(36, 96, .45)}
@@ -363,6 +365,7 @@ const t15 = {
   title: 'Trains Crossing Bridges',
   intro: 'A train is long! So when it crosses a bridge, it has to travel further than the bridge itself. Learn to follow the front of the train and you\'ll never be fooled.',
   skills: ['Speed', 'Length and distance', 'Diagrams'],
+  img: { src: 'img/p4/t15-banner.webp', alt: 'An MRT train crossing a long bridge over a river near a park' },
   art: () => svg('0 0 360 220', panel(360, 220, `
     <circle cx="300" cy="36" r="18" fill="#ffd45c"/>${A.cloud(30, 16, .7)}${A.cloud(170, 30, .5)}
     <path d="M0 132 V96 q30 -14 70 -4 V132z" fill="#8edb9f" ${S} stroke-width="2.4"/>
@@ -378,7 +381,8 @@ const t15 = {
     ${tx(180, 200, 'the Causeway', { size: 16, fill: '#fff', b: true })}`, '#e3f4ff'), 'A train crossing the Causeway between Johor Bahru and Singapore'),
   explore: {
     setup: 'Arjun and Chloe are at a park beside a river. An MRT train <b>140 m</b> long is about to cross a bridge <b>160 m</b> long. It travels at <b>20 m/s</b>, which means 20 metres every second. Arjun has his stopwatch ready!',
-    art: () => svg('0 0 340 300', panel(340, 300, `
+    img: { src: 'img/p4/t15-explore.webp', alt: 'Arjun with a stopwatch and Chloe watching an MRT train cross a bridge' },
+    svgArt: () => svg('0 0 340 300', panel(340, 300, `
       ${A.cloud(16, 14, .6)}${A.cloud(200, 8, .5)}
       ${A.hdb(14, 40, 54, 80, '#ffd2cc', 5)}${A.hdb(270, 30, 56, 90, '#cdeee0', 6)}
       <rect y="120" width="340" height="60" fill="#8edb9f"/>
