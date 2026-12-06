@@ -1,7 +1,8 @@
 import { COURSES, LEVEL_BY_KEY, ALL_TOPICS, TRACKS, LATER, TOPIC_TRACK } from './courses.js';
 import { TOPICS } from './content/index.js';
 import { fmt } from './format.js';
-import { renderQuestion } from './engine.js';
+import { renderQuestion, renderTemplate, checkBlank } from './engine.js';
+import { mountExplorer } from './explorer.js';
 import { topicScore, resetTopic, resetAll, setValidator, scoredQs, setEventFilter } from './store.js';
 import * as A from './art.js';
 import { DIFFICULTY, TOPIC_INFO, START_HERE } from './levels.js';
@@ -275,17 +276,22 @@ function renderTypesPage(t, meta, label, prev, next) {
     <div class="art${t.img ? ' photo' : ''}">${t.img ? pic(t.img) : t.art ? t.art() : ''}</div>
   </section>
   ${t.lead ? `<section class="section"><div class="card lead">${fmt(t.lead.text)}${t.lead.art ? `<div class="art-inline">${t.lead.art()}</div>` : ''}</div></section>` : ''}
+  ${t.hook ? hookHTML(t.hook) : ''}
   <div class="card score-card" id="score" style="margin:18px 0"></div>
   ${t.types.map((ty, k) => `
   <section class="section type-sec" id="type-${k + 1}">
     <div class="section-title"><div class="ico" style="background:${u.color}22;color:${u.color}">${ty.icon || (k + 1)}</div><h2>${ty.label || 'Type ' + (k + 1)}: ${ty.title}</h2>${ty.idea ? `<span class="idea">${ty.idea}</span>` : ''}</div>
     <div class="card worked">
-      <div class="worked-head">Worked example</div>
+      <div class="worked-head">${ty.master.try ? 'Try it first, then see the method' : 'Worked example'}</div>
       <div class="q-prompt">${fmt(ty.master.prompt)}</div>
       ${ty.master.art ? `<div class="q-art">${ty.master.art()}</div>` : ''}
+      ${ty.master.try ? `<div class="try-first" data-try="${k}"></div>` : ''}
+      <div class="reveal" data-reveal="${k}"${ty.master.try ? ' hidden' : ''}>
+      ${ty.explorer ? `<div data-ex="${k}"></div>` : ''}
       <div class="wsteps" data-k="${k}"></div>
       <div class="step-controls"><button class="btn sun small" data-next="${k}">Next step ▶</button><button class="btn alt small" data-all="${k}">Show all</button><span class="step-count" data-count="${k}"></span></div>
       ${ty.master.tip ? `<div class="tip" data-tip="${k}" hidden><div class="who">${A.leoFace('teach')}</div><div><b>Leo's tip.</b> ${fmt(ty.master.tip)}</div></div>` : ''}
+      </div>
     </div>
     ${ty.practice && ty.practice.length ? `<h3 class="follow">Your turn</h3><div class="qlist" data-q="${k}"></div>` : ''}
   </section>`).join('')}
@@ -312,12 +318,17 @@ function renderTypesPage(t, meta, label, prev, next) {
     };
     add();
     nb.onclick = add; ab.onclick = () => { while (shown < steps.length) add(); };
+    const exEl = main.querySelector(`[data-ex="${k}"]`);
+    if (exEl) mountExplorer(exEl, ty.explorer);
+    const tf = main.querySelector(`[data-try="${k}"]`);
+    if (tf) mountTry(tf, ty.master.try, () => { main.querySelector(`[data-reveal="${k}"]`).hidden = false; });
   });
   const update = () => {
     const sc = topicScore(t);
     main.querySelector('#score').innerHTML = scoreHTML(sc, 'Stars count every "Your turn" question and the Topic Practice. Solving on your own counts most; a hint or extra tries counts a little less. ★★★ = 90% or more.');
     main.querySelector('#resetT').onclick = () => { if (confirm('Clear your answers for this page?')) { resetTopic(t.id); renderTopic(t.id); } };
   };
+  if (t.hook) mountHook(t, update);
   t.types.forEach((ty, k) => { const ql = main.querySelector(`.qlist[data-q="${k}"]`); if (ql) ty.practice.forEach((q, j) => ql.append(renderQuestion(q, (k + 1) + '.' + (j + 1), t.id, update))); });
   const ql = main.querySelector('#qlist');
   if (ql) {
@@ -328,6 +339,80 @@ function renderTypesPage(t, meta, label, prev, next) {
     });
   }
   update();
+}
+
+// ---------- Try it first (productive struggle) ----------
+// spec: { ask, template, blanks, nudge?(values) → string, hint? }. Not scored: a first attempt is for thinking, not for stars.
+// The method stays hidden until the pupil has had a go (any answer) or asks for it.
+function mountTry(el, spec, reveal) {
+  el.innerHTML = `<div class="tf-head">✋ Your turn first</div>
+    <p class="tf-ask">${fmt(spec.ask || 'Have a go before you see the method. Guess, test a number, draw something: any start counts.')}</p>
+    <div class="blanks">${renderTemplate(spec.template, spec.blanks)}</div>
+    <div class="step-controls"><button class="btn small" data-c>Check my idea</button><button class="btn alt small" data-s>I've had a go, show me</button></div>
+    <div class="tf-fb" aria-live="polite"></div>`;
+  const ins = [...el.querySelectorAll('.blank')].sort((a, b) => a.dataset.i - b.dataset.i), fb = el.querySelector('.tf-fb');
+  let tries = 0, open = false;
+  const show = msg => { if (msg) fb.innerHTML = msg; if (!open) { open = true; reveal(); el.querySelector('[data-s]').remove(); } };
+  el.querySelector('[data-c]').onclick = () => {
+    const vals = ins.map(i => i.value.trim());
+    if (vals.every(v => !v)) { fb.innerHTML = 'Type something first, even a guess. A wrong guess still tells you which way to go.'; return; }
+    const oks = spec.blanks.map((b, i) => checkBlank(b, vals[i]));
+    ins.forEach((i, j) => { i.classList.toggle('ok', oks[j]); i.classList.toggle('bad', !oks[j]); });
+    tries++;
+    if (oks.every(Boolean)) { show(`<div class="tf-good"><b>You cracked it!</b> Now compare your way with the method below. Is it quicker? Would it still work with harder numbers?</div>`); el.querySelector('[data-c]').disabled = true; return; }
+    const nudge = spec.nudge ? spec.nudge(vals) : '';
+    fb.innerHTML = `<div class="tf-try"><b>Not yet, and that's fine.</b> ${nudge || fmt(spec.hint || 'Test your answer against every fact in the question.')}</div>`;
+    if (tries >= 2) show(fb.innerHTML + `<div class="tf-note">You've wrestled with it, so the method will make more sense now. It is below.</div>`);
+  };
+  el.querySelector('[data-s]').onclick = () => show(tries ? '' : `<div class="tf-note">Fair enough. Read the method, then cover it and try the "Your turn" questions on your own.</div>`);
+}
+
+// ---------- Opening puzzle: a real Singapore problem, met before any method ----------
+function hookHTML(h) {
+  return `<section class="section hook" id="puzzle">
+    <div class="section-title"><div class="ico" style="background:var(--sun-l)">🧩</div><h2>${h.kicker || 'Start here'}: ${h.title}</h2></div>
+    <div class="card hook-card">
+      <div class="hook-story">${fmt(h.story)}</div>
+      ${h.cards ? `<div class="quotes">${h.cards.map(c => `<div class="quote" style="border-color:${c.color}"><div class="qt-name" style="color:${c.color}">${c.name}</div><div class="qt-where">${c.where}</div><div class="qt-price">${fmt(c.price)}</div></div>`).join('')}</div>` : ''}
+      ${h.talk ? `<div class="steps">${h.talk.map(stepHTML).join('')}</div>` : ''}
+      <div class="try-first" id="hookTry"></div>
+      <div class="hook-rest" hidden>
+        <div id="hookEx"></div>
+        <div class="build">
+          <div class="tf-head">🔤 Now say it in algebra</div>
+          <p>${fmt(h.build.intro)}</p>
+          ${h.build.rows.map((r, i) => `<div class="build-row"><span>${fmt(r.label)}</span><input class="blank wide" data-b="${i}" inputmode="text" autocomplete="off" aria-label="${r.label.replace(/<[^>]+>/g, '')}"><span class="build-ok" data-ok="${i}" aria-live="polite"></span></div>`).join('')}
+          <div class="step-controls"><button class="btn alt small" id="buildShow">Show me the expressions</button></div>
+        </div>
+        <div class="hook-eq" hidden>${fmt(h.build.after)}</div>
+        <div class="hook-decide" hidden><div class="tf-head">✅ Back to the real decision</div><div class="qlist" id="hookQ"></div>
+          ${h.wrap ? `<div class="steps hook-wrap">${h.wrap.map(stepHTML).join('')}</div>` : ''}</div>
+      </div>
+    </div>
+  </section>`;
+}
+const stepHTML = st => `<div class="step"><div class="who">${WHO[st.who] ? WHO[st.who](st.mood) : ''}</div><div class="bubble">${fmt(st.text)}</div></div>`;
+function mountHook(t, update) {
+  const h = t.hook, rest = main.querySelector('.hook-rest');
+  mountTry(main.querySelector('#hookTry'), h.try, () => { rest.hidden = false; });
+  if (h.explorer) mountExplorer(main.querySelector('#hookEx'), h.explorer);
+  const ins = [...main.querySelectorAll('.build [data-b]')];
+  const finish = () => {
+    main.querySelector('.hook-eq').hidden = false; main.querySelector('.hook-decide').hidden = false;
+    const btn = main.querySelector('#buildShow'); if (btn) btn.remove();
+  };
+  const check = () => {
+    const oks = ins.map((inp, i) => {
+      const ok = checkBlank({ kind: 'expr', answer: h.build.rows[i].answer }, inp.value);
+      inp.classList.toggle('ok', ok); inp.classList.toggle('bad', !ok && inp.value.trim().length >= 3);
+      main.querySelector(`[data-ok="${i}"]`).textContent = ok ? '✓ matches' : '';
+      return ok;
+    });
+    if (oks.every(Boolean)) finish();
+  };
+  ins.forEach(i => i.addEventListener('input', check));
+  main.querySelector('#buildShow').onclick = () => { ins.forEach((inp, i) => { inp.value = h.build.rows[i].show || h.build.rows[i].answer; }); check(); };
+  if (h.decide) main.querySelector('#hookQ').append(renderQuestion(h.decide, '★', t.id, update));
 }
 
 function shade(hex) {

@@ -1,7 +1,7 @@
 // Verifies every practice question: answer keys parse, MCQ indexes valid, compare symbols valid,
 // and the stored answers pass the same checker the site uses.
 import { TOPICS } from './js/content/index.js';
-import { checkQuestion, checkBlank, answerText } from './js/engine.js';
+import { checkQuestion, checkBlank, answerText, THINK } from './js/engine.js';
 let n = 0, bad = 0;
 const fail = (t, q, m) => { bad++; console.log(`FAIL ${t}/${q.id}: ${m}`); };
 for (const [tid, t] of Object.entries(TOPICS)) {
@@ -11,6 +11,7 @@ for (const [tid, t] of Object.entries(TOPICS)) {
   for (const q of all) {
     n++;
     if (ids.has(q.id)) fail(tid, q, 'duplicate id'); ids.add(q.id);
+    if (q.think !== undefined && !THINK[q.think]) fail(tid, q, 'unknown think label ' + q.think);
     if (!q.hint) fail(tid, q, 'no hint'); if (!q.solution) fail(tid, q, 'no solution');
     if (q.type === 'mcq') {
       const ans = [].concat(q.answer);
@@ -27,6 +28,23 @@ for (const [tid, t] of Object.entries(TOPICS)) {
     } else if (q.type === 'proof') {
       if (!q.checklist || q.checklist.length < 2) fail(tid, q, 'proof needs a checklist');
     } else fail(tid, q, 'unknown type ' + q.type);
+  }
+}
+// Pilot features: try-first answers, the opening puzzle, and its expression checks.
+for (const [tid, t] of Object.entries(TOPICS)) {
+  const tries = (t.types || []).map((ty, k) => [`try${k + 1}`, ty.master?.try]).filter(x => x[1]);
+  if (t.hook) {
+    tries.push(['hook-try', t.hook.try]);
+    for (const r of t.hook.build?.rows || []) { n++; if (!checkBlank({ kind: 'expr', answer: r.answer }, r.show || r.answer)) { bad++; console.log(`FAIL ${tid}/hook build: ${r.answer}`); } }
+    const q = t.hook.decide;
+    if (q) { n++; if (!q.hint || !q.solution) fail(tid, q, 'hook question needs hint and solution'); if (!checkQuestion(q, q.type === 'mcq' ? [].concat(q.answer) : q.blanks.map(b => answerText(b)))) fail(tid, q, 'own answer fails'); }
+  }
+  for (const [name, spec] of tries) {
+    n++;
+    const slots = new Set([...spec.template.matchAll(/\{(?:[mf]:)?([\d,]+)\}/g)].flatMap(m => m[1].split(',').map(Number)));
+    if (slots.size !== spec.blanks.length) { bad++; console.log(`FAIL ${tid}/${name}: template slots`); }
+    if (!spec.blanks.every(b => checkBlank(b, answerText(b)))) { bad++; console.log(`FAIL ${tid}/${name}: own answer fails`); }
+    if (spec.nudge && typeof spec.nudge(spec.blanks.map(() => '1')) !== 'string') { bad++; console.log(`FAIL ${tid}/${name}: nudge`); }
   }
 }
 // parser sanity

@@ -79,4 +79,6 @@ chk('s1CZ/j', [min(abs(Fr(X, 10) - 1) + abs(Fr(X, 10) - 3) + abs(Fr(X, 10) - 8) 
 P_ = Fr(1)
 for k in range(1, 100, 2): P_ *= Fr(k, k + 1)
 assert P_ < Fr(1, 10)
+from think21 import think
+think(['s1t22', 's1t23', 's1t24', 's1CZ'])
 done(['s1t22', 's1t23', 's1t24', 's1CZ'])

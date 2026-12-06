@@ -33,4 +33,6 @@ v = 10 * 11 * 12 * 13 + 1; r = int(v ** 0.5); chk('s1t09/c', [r if r * r == v el
 chk('s1t09/d', [['ABCD'[2026 % 4]]]); chk('s1t09/e', [sum((K if K % 2 else -K) for K in range(1, 102))])
 N = sp.Symbol('n'); chk('s1t09/f', [str(sp.expand((2 * N - 1)**2 - (2 * N - 3)**2))])
 chk('s1t09/g', [str(sp.expand(20 + 2 * (N - 1))), 20 + 2 * 14]); chk('s1t09/h', [sum(2**K for K in range(10))])
+from think21 import think
+think(['s1t08', 's1t09'])
 done(['s1t08', 's1t09'])

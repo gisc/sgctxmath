@@ -60,19 +60,21 @@ chk('s1t12/b', [lin(2 * x - 3 * (x - 1) - 5)]); chk('s1t12/c', [lin((c - 3) / 4 
 chk('s1t12/d', [lin(2 * x - 1 - (-x + 5))])
 s = sp.solve([n - (-2 + m * n + n), -2 * n - (m * n + n)], [m, n], dict=True); chk('s1t12/e', [s[0][m], s[0][n]])
 # s1t13
-assert lin(R(112, 100) * x - x - 24) == 200
+chk('s1t13/hook-try', [lin(60 + 8 * x - 11 * x)]); chk('s1t13/hook', [(11 * 40) - (60 + 8 * 40)])
+assert min(range(0, 46), key=lambda k: abs(60 + 8 * k - 11 * k)) == 20  # the explorer's crossing is on a whole number of shirts
+chk('s1t13/try1', [lin(R(112, 100) * x - x - R(24, 10))])
 chk('s1t13/1a', [lin(R(105, 100) * x - R(7, 10) * 90)]); chk('s1t13/1b', [lin(R(9, 10) * x - R(108, 100) * 50)])
-assert lin(12 * x - 4 * (x + R(1, 2))) == R(1, 4)
+tt = lin(12 * x - 4 * (x + R(1, 2))); chk('s1t13/try2', [tt * 60, 12 * tt])
 chk('s1t13/2a', [lin(18 * x - 18)]); chk('s1t13/2b', [(15 + 3) * 2 / (15 - 3)])
-assert lin(R(1, 2) + x * (R(1, 6) + R(1, 12)) - 1) == 2
+chk('s1t13/try3', [lin(R(1, 2) + x * (R(1, 6) + R(1, 12)) - 1)])
 chk('s1t13/3a', [1 / (R(1, 4) - R(1, 6))]); chk('s1t13/3b', [1 / (R(1, 20) + R(1, 30))])
-assert lin(20 + R(1, 10) * x - (35 + R(4, 100) * x)) == 250
-chk('s1t13/4a', [lin(5 * x - (40 + x))]); chk('s1t13/4b', 0 if 5 * 15 < 40 + 15 else 1)
-assert lin(2 * x + 4 * (35 - x) - 94) == 23
+chk('s1t13/try4', [lin(8 * x - (6 + 5 * x))]); assert (8 * 1 < 6 + 5) and (8 * 4 > 6 + 5 * 4)
+chk('s1t13/4a', [lin(6 * x - (20 + 2 * x))]); chk('s1t13/4b', 0 if 6 * 8 < 20 + 2 * 8 else 1 if 6 * 8 > 20 + 2 * 8 else 2)
+c_ = lin(2 * x + 4 * (35 - x) - 94); chk('s1t13/try5', [c_, 35 - c_])
 p_ = lin(8 * x - 3 - (7 * x + 4)); chk('s1t13/5a', [p_, 8 * p_ - 3]); chk('s1t13/5b', [lin(3 * x + (100 - x) / 3 - 100)])
 chk('s1t13/a', [lin(R(3, 4) * x - 60)]); chk('s1t13/b', [lin(3 * x + 6 - 78)])
 chk('s1t13/c', [next(10 * (U + 2) + U for U in range(8) if 10 * (U + 2) + U == 7 * (2 * U + 2))])
-chk('s1t13/d', [lin(x * (1 + R(6, 100)) - 1060)]); chk('s1t13/e', [1200 / 60]); chk('s1t13/f', [lin(x / 5 - x / 6 - R(1, 6))])
+chk('s1t13/d', [lin(x * (1 + R(6, 100)) - 530)]); chk('s1t13/e', [1200 / 60]); chk('s1t13/f', [lin(x / 5 - x / 6 - R(1, 6))])
 chk('s1t13/g', [1 / (R(1, 12) - R(1, 20))]); chk('s1t13/h', [lin(12 * x + 8 * (50 - x) - 480)])
 # s1t14
 assert sol2(y - 2 * x + 1, 3 * x + 2 * y - 12) == (2, 3)
@@ -190,4 +192,6 @@ chk('s1E4/a', [len([(X_, Y_) for X_ in range(1, 20) for Y_ in range(1, 20) if 2 
 chk('s1E4/b', [next(Y_ for Y_ in range(12) if 20 * (11 - Y_) + 50 * Y_ == 310)])
 chk('s1E4/c', [len([(X_, Y_) for X_ in range(1, 11) for Y_ in range(1, 6) if 50 * X_ + 100 * Y_ == 500])])
 chk('s1E4/d', [len([(X_, Y_) for X_ in range(1, 21) for Y_ in range(1, 21) if 20 - X_ - Y_ >= 1 and 4 * X_ + 2 * Y_ + (20 - X_ - Y_) == 40])])
+from think21 import think
+think(['s1t10', 's1t11', 's1t12', 's1t13', 's1t14', 's1t15', 's1t16', 's1M2', 's1M3', 's1M4', 's1E3', 's1E4'])
 done(['s1t10', 's1t11', 's1t12', 's1t13', 's1t14', 's1t15', 's1t16', 's1M2', 's1M3', 's1M4', 's1E3', 's1E4'])

@@ -106,4 +106,6 @@ perp = [i for i in range(0, 8001) if abs(abs(angles(i / 100)[0] - angles(i / 100
 chk('s1E5/3a', [next(Fr(i, 100) for i in range(1, 8001) if abs(angles(i / 100, rB=4)[0] - angles(i / 100, rB=4)[1]) < 1e-9)])
 chk('s1E5/a', 0); assert angles(0)[0] - angles(0)[1] == 20 and angles(60)[0] - angles(60)[1] == -40
 chk('s1E5/b', [next(Fr(i, 100) for i in range(1, 9001) if abs(sweep(i / 100, 2) - sweep(i / 100 + 10, 3)) < 1e-9)])
+from think21 import think
+think(['s1t19', 's1t20', 's1t21', 's1M6', 's1M7', 's1E5'])
 done(['s1t19', 's1t20', 's1t21', 's1M6', 's1M7', 's1E5'])

@@ -12,6 +12,7 @@ import ch4 from './ch4.js';
 import ch5a from './ch5a.js';
 import ch5b from './ch5b.js';
 import ch6 from './ch6.js';
+import { THINK } from './think.js';
 const RAW = { ...ch1a, ...ch1b, ...ch1c, ...ch1d, ...ch1e, ...ch2, ...ch3a, ...ch3b, ...ch3c, ...ch3d, ...ch4, ...ch5a, ...ch5b, ...ch6 };
 
 // Pictures (AI-generated, no text). Chapter banners go on each chapter's topic and method pages; investigations and the Challenge have their own scenes.
@@ -41,6 +42,13 @@ const SCENE = {
 };
 for (const [ch, ids] of Object.entries(CHAPTER)) for (const id of ids) if (RAW[id] && !RAW[id].img) RAW[id].img = { src: `img/s1/${ch}.webp`, alt: BANNER[ch] };
 for (const [id, [f, alt]] of Object.entries(SCENE)) if (RAW[id] && !RAW[id].img) RAW[id].img = { src: `img/s1/${f}.webp`, alt };
+
+// 21st Century Competencies: two tasks per topic join its Topic Practice, and a note joins the adults' notes.
+for (const [id, { qs, cc }] of Object.entries(THINK)) {
+  const t = RAW[id]; if (!t) continue;
+  t.practice = [...(t.practice || []), ...qs];
+  t.adult = (t.adult || '') + ' <b>21st Century Competencies.</b> ' + cc;
+}
 
 // Keep each list in rising difficulty (stable), with the exam-style band last.
 const byLevel = list => list.map((q, i) => [q, i]).sort((a, b) => (!!a[0].exam - !!b[0].exam) || (a[0].level - b[0].level) || (a[1] - b[1])).map(x => x[0]);
