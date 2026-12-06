@@ -61,7 +61,7 @@ export async function renderAdmin(main) {
       <div class="stat"><b>${totalQ('sec')}</b><span>Secondary questions (S1)</span></div>
     </div>
     ${rows.length ? `<div style="overflow-x:auto"><table class="tbl admin-tbl"><thead><tr><th style="text-align:left">Student</th><th>Section</th><th>Last active</th><th>Done</th><th title="Solved on the first try with no hint">On own</th><th title="Solved after a hint or extra tries">With help</th><th title="Worked solution was shown">Solution seen</th><th>Stars</th><th class="heat-h">${heatLegend}</th></tr></thead><tbody>
-    ${rows.map(({ s, m, k }) => `<tr data-email="${esc(s.email)}" class="srow"><td style="text-align:left"><a href="#/admin/${encodeURIComponent(s.email)}"><b>${esc(s.name || s.email)}</b></a><br><small>${esc(s.email)}</small></td><td>${trkTag(k)}</td><td>${ago(s.lastActive)}</td><td>${m.done}/${totalQ(k)}</td><td>${m.first}</td><td>${m.later}</td><td>${m.shown}</td><td>${m.stars}</td><td><table class="heat"><tr>${TOPICS_BY[k].map(t => heat(s, t)).join('')}</tr></table></td></tr>`).join('')}
+    ${rows.map(({ s, m, k }) => `<tr data-email="${esc(s.email)}" class="srow"><td style="text-align:left"><a href="#/admin/${encodeURIComponent(s.email)}"><b>${esc(s.name || s.email)}</b></a><br><small>${esc(s.email)}</small></td><td data-l="Section">${trkTag(k)}</td><td data-l="Last active">${ago(s.lastActive)}</td><td data-l="Done">${m.done}/${totalQ(k)}</td><td data-l="On own">${m.first}</td><td data-l="With help">${m.later}</td><td data-l="Solution seen">${m.shown}</td><td data-l="Stars">${m.stars}</td><td class="heat-cell"><table class="heat"><tr>${TOPICS_BY[k].map(t => heat(s, t)).join('')}</tr></table></td></tr>`).join('')}
     </tbody></table></div>` : '<p>No students here yet. Add one below.</p>'}
   </div>
   <div class="card" style="margin-top:18px"><h2 style="margin-top:0">Class list</h2>
@@ -100,12 +100,13 @@ export async function renderStudent(main, email) {
   const levelName = t => t.level.toUpperCase();
   main.innerHTML = `<div class="crumbs"><a href="#/admin">Teacher dashboard</a> › ${esc(email)}</div>
   <div class="card"><h1 style="margin-top:0">${esc(email)} ${trkTag(k)}</h1>
-  <table class="tbl" style="width:100%"><thead><tr><th style="text-align:left">Topic</th><th>Done</th><th>Stars</th><th style="text-align:left">Questions (green on own, amber with help, grey solution seen)</th></tr></thead><tbody>
+  <p class="priv">Question dots: <span class="dot ok"></span>on own, <span class="dot help"></span>with help, <span class="dot seen"></span>solution seen.</p>
+  <div class="tbl-scroll"><table class="tbl detail-tbl" style="width:100%"><thead><tr><th style="text-align:left">Topic</th><th>Done</th><th>Stars</th><th style="text-align:left">Questions</th></tr></thead><tbody>
   ${TOPICS_BY[k].map((t, i) => {
     const recs = d.progress[t.id] || {}; const qs = scoredQs(TOPICS[t.id]); const sc = scoreFrom(recs, qs);
     const head = !i || TOPICS_BY[k][i - 1].level !== t.level ? `<tr class="lvl-row"><th colspan="4" style="text-align:left">${esc(levelName(t))}</th></tr>` : '';
-    return head + `<tr><td style="text-align:left">${esc(t.feature ? t.title : `Topic ${t.n}: ${t.title}`)}</td><td>${sc.done}/${sc.total}</td><td>${sc.stars}</td><td style="text-align:left">${qs.map((q, j) => { const r = recs[q.id]; return `<span class="dot ${r ? lab[r.status][1] : 'none'}" title="Q${j + 1}: ${r ? lab[r.status][0] + ', ' + r.tries + ' wrong tr' + (r.tries === 1 ? 'y' : 'ies') : 'not tried'}"></span>`; }).join('')}</td></tr>`;
-  }).join('')}</tbody></table></div>
+    return head + `<tr><td style="text-align:left">${esc(t.feature ? t.title : `Topic ${t.n}: ${t.title}`)}</td><td data-l="Done">${sc.done}/${sc.total}</td><td data-l="Stars">${sc.stars}</td><td style="text-align:left" class="qdots">${qs.map((q, j) => { const r = recs[q.id]; return `<span class="dot ${r ? lab[r.status][1] : 'none'}" title="Q${j + 1}: ${r ? lab[r.status][0] + ', ' + r.tries + ' wrong tr' + (r.tries === 1 ? 'y' : 'ies') : 'not tried'}"></span>`; }).join('')}</td></tr>`;
+  }).join('')}</tbody></table></div></div>
   ${k === 'pri' ? '<div class="card" id="habits" style="margin-top:18px"><p>Loading thinking habits…</p></div>' : ''}`;
   if (k === 'pri') renderHabitAwards(main.querySelector('#habits'), email);
 }
@@ -118,10 +119,10 @@ async function renderHabitAwards(box, email) {
   const order = [...h.badges].sort((a, b) => (b.met - a.met) || (a.kind === b.kind ? 0 : a.kind === 'process' ? -1 : 1));
   box.innerHTML = `<h2 style="margin-top:0">Thinking habits and badges</h2>
     <p class="priv">From the learning record (${h.log.events} entries). A badge can be awarded once its rule (${esc(h.rules)}) is met; look at the evidence and award only what you have also seen in class. Awarded badges are signed Open Badges 3.0 credentials; withdrawing one marks it revoked for anyone who checks it.</p>
-    <table class="tbl" style="width:100%"><thead><tr><th style="text-align:left">Badge</th><th style="text-align:left">Evidence</th><th style="text-align:left">Examples</th><th></th></tr></thead><tbody>
+    <div class="tbl-scroll"><table class="tbl" style="width:100%"><thead><tr><th style="text-align:left">Badge</th><th style="text-align:left">Evidence</th><th style="text-align:left">Examples</th><th></th></tr></thead><tbody>
     ${order.map(b => `<tr><td style="text-align:left"><b>${esc(b.name)}</b><br><small>${esc(b.criteria)}</small></td><td style="text-align:left;min-width:180px">${progressBars(b.progress)}</td><td style="text-align:left"><small>${esc((b.examples || []).map(exName).join(', '))}</small></td>
       <td>${aw[b.code] ? `<span class="trk pri">Awarded</span><br><button class="btn alt small rv" data-id="${esc(aw[b.code].id)}" type="button">Withdraw</button>` : b.met ? `<button class="btn small aw" data-code="${esc(b.code)}" type="button">Award</button>` : '<small>not yet</small>'}</td></tr>`).join('')}
-    </tbody></table><p id="awMsg" role="status"></p>`;
+    </tbody></table></div><p id="awMsg" role="status"></p>`;
   box.querySelectorAll('.aw').forEach(b => b.onclick = async () => {
     try { await api('POST', '/api/admin/award', { email, code: b.dataset.code }); renderHabitAwards(box, email); }
     catch (e) { box.querySelector('#awMsg').textContent = e.message; }

@@ -380,3 +380,57 @@ input.blank.wide{width:12em}
 .hb-state{font-weight:800;color:var(--ink)!important;margin-top:auto!important;padding-top:8px}
 .hb-act{margin:6px 0 0!important}
 .hb-hero>div:last-child{flex:1;min-width:240px}
+
+/* ---------- Phones: portrait and landscape ---------- */
+.topnav a{white-space:nowrap}
+/* Phones held sideways are short: let the header scroll away and keep it to one slim row */
+@media (max-height:500px) and (orientation:landscape){
+  .topbar{position:static;padding-top:6px;padding-bottom:6px}
+  .brand-logo{width:34px;height:34px}.brand-text{font-size:18px}.brand-text small{display:none}
+  .topnav a{padding:6px 10px}
+  .story>.art{position:static}
+  .q,.section{scroll-margin-top:12px}
+}
+/* Touch screens: bigger tap areas for small text links (inline padding does not change the layout) */
+@media (pointer:coarse){
+  .crumbs a,.foot a,.tbl td a{padding:12px 2px;margin:0 -2px}
+  .topnav a{min-height:40px;display:inline-flex;align-items:center}
+}
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.acct{flex-shrink:0}.acct button,.acct a.signin{white-space:nowrap}
+@media (pointer:coarse){.acct button,.acct a.signin{min-height:40px;padding:6px 14px}.admin-tbl td a{display:inline-block;padding:8px 0}}
+/* Small phones upright: logo and account on one row, menu on a second row that scrolls sideways if needed */
+@media (max-width:620px){
+  .topbar{column-gap:8px}
+  .brand{order:1}
+  .acct{order:2;width:auto;margin-left:auto}
+  .topnav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -4px}
+  .topnav::-webkit-scrollbar{display:none}
+}
+/* Short landscape screens: menu on its own scrolling row under the logo and account */
+@media (max-height:500px) and (orientation:landscape){
+  .topbar{flex-wrap:wrap;row-gap:2px}
+  .brand{order:1}.acct{order:2;margin-left:auto}
+  .topnav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .topnav::-webkit-scrollbar{display:none}
+}
+/* Teacher dashboard on phones: one card per student instead of a wide table */
+@media (max-width:620px){
+  .admin-tbl,.admin-tbl>tbody{display:block}
+  .admin-tbl>thead{display:none}
+  .admin-tbl>tbody>tr.srow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 8px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 10px;background:#fff}
+  .admin-tbl>tbody>tr.srow>td{display:block;padding:0;border:0;text-align:left!important;font-size:15px;min-width:0}
+  .admin-tbl>tbody>tr.srow>td:first-child{grid-column:1/-1}
+  .admin-tbl>tbody>tr.srow>td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em}
+  .admin-tbl>tbody>tr.srow>td.heat-cell{grid-column:1/-1;overflow-x:auto}
+}
+/* A student's page on phones: topic name on its own line, then done, stars and question dots */
+@media (max-width:620px){
+  .detail-tbl,.detail-tbl>tbody{display:block}
+  .detail-tbl>thead{display:none}
+  .detail-tbl>tbody>tr{display:grid;grid-template-columns:auto auto 1fr;gap:2px 14px;align-items:end;padding:8px 4px;border-bottom:1px solid var(--line)}
+  .detail-tbl>tbody>tr>*{display:block;padding:0;border:0}
+  .detail-tbl>tbody>tr>td:first-child,.detail-tbl>tbody>tr.lvl-row>th{grid-column:1/-1;font-weight:700}
+  .detail-tbl>tbody>tr>td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em}
+}
+.priv .dot{margin:0 3px 0 6px}
