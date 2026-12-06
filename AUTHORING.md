@@ -93,3 +93,32 @@ Topic ids done, number of questions, a one-line summary per topic, the verify ou
 
 ## Primary 4 illustrations (synced from sgctmath, 2026-12-06)
 P4 now matches the other levels: each topic has an AI `img` banner and `explore.img` scene in `img/p4/` (plus `img/p4/hero.webp`). Banner `art()` code is kept as a fallback. Explore SVGs that carry maths (menus, prices, number cards, diagrams) still show next to the story as `explore.art`; purely decorative scenes were renamed `explore.svgArt` and no longer render. The old SVG renders are backed up in gisc/sgctmath under `img/p4/svg-backup/`.
+
+## Engaging Sec pages (pilot on Sec 1 Topic 13, synced from sgctmath)
+Topic 13 (`js/content/s1/ch3b.js`) pilots three ideas. Other Sec pages can adopt them one topic at a time; nothing changes for a page that leaves the new fields out.
+- **Opening puzzle (`hook`):** a real decision a 13–15-year-old might face (class T-shirt quotes, pocket money, EZ-Link student fares, NAPFA, CCA, games), never adult-only settings such as carpark fees. Fields: `kicker`, `title`, `story`, optional `cards` (quotes or facts shown as cards) and `talk` (cast lines that disagree), then `try`, `explorer`, `build` (expressions the pupil types, checked live with `kind: 'expr'`), `decide` (a normal question, not counted in the stars) and `wrap` (cast lines; show R3ICH values through what they do).
+- **Try it first (`master.try`):** `{ template, blanks, hint? | nudge?(values) }`. The worked steps stay hidden until the pupil checks an attempt or presses "I've had a go, show me"; two wrong tries open them anyway. A `nudge` function should say which way to adjust (more/fewer, higher/lower), never the answer. Attempts are not scored.
+- **Explorers (`type.explorer`, `hook.explorer`):** `{ title, intro, slider: { min, max, step, value, label, unit }, view: x => ({ svg, readout, note }) }` using `lineGraph`, `track` and `fillBar` from `js/explorer.js`. Graphs can be dragged as well as slid. Use `note` to mark the moment worth noticing (the crossing, the catch-up), and pick numbers so that moment lands on a slider step.
+- **Checks:** `tests.mjs` checks every `try` and `hook` answer; `tools/verify/s1/dump.mjs` exports them as `<topic>/tryN`, `<topic>/hook-try` and `<topic>/hook`, so add them to the chapter's verify script.
+
+## 15. 21st Century Competencies in Sec pages (added 2026-12-06)
+Gi asked that Sec 1–3 build in MOE's 21st Century Competencies framework (https://www.moe.gov.sg/education-in-sg/21st-century-competencies): core values (R3ICH) at the centre, social-emotional competencies, and the three emerging competencies: **critical, adaptive and inventive thinking**; **communication, collaboration and information skills**; **civic, global and cross-cultural literacy**. Build them in through the tasks themselves, never as a lecture or a moral.
+- **The `think` label.** Any practice question may set `think` to one of the keys of `THINK` in `js/engine.js`. It shows as a small chip above the prompt. Use it only where the task really asks for that kind of thinking.
+
+  | `think` | Chip | 21CC strand | Typical task |
+  |---|---|---|---|
+  | `error` | 🔍 Spot the error | Critical thinking | A cast member's working with one slip: find the line, or give the correct answer |
+  | `explain` | 💬 Explain your thinking | Communication | A `proof` self-check (counterexample, "why does this always work?"), or an MCQ of reasons |
+  | `compare` | ⚖️ Compare methods | Adaptive thinking | Two or more methods or formulas: which are right, which is quicker and why |
+  | `data` | 📊 Read the data | Information skills | A table or record to read and question (signed changes, sales records, data plans, binary) |
+  | `team` | 🤝 Work it out together | Collaboration | Each person holds part of the answer or does part of the job; combine them |
+  | `world` | 🌏 Around the world | Global and cross-cultural literacy | Partner schools abroad, time zones, exchange rates, grid cities elsewhere |
+  | `create` | 💡 Invent your own | Inventive thinking | Design an operation, equation or pattern with a given property, then test it |
+  | `check` | ✅ Does it make sense? | Critical thinking | Is the answer sensible in context: round up for buses or fencing, test a pattern, distrust an impossible record |
+
+- **How many.** At least **2 per topic**, ids `w1` and `w2`, in the Topic Practice, usually ★★. Spread the labels across a chapter so that every strand appears; don't give every topic the same pair.
+- **Still checkable.** Each task is a normal `mcq`, `blanks` or `proof` item with one unambiguous answer (or a self-check checklist), a hint and a solution, and goes into the chapter's verify script. Open-ended "explain" and "invent" tasks use `type: 'proof'` with a 3-point `checklist`.
+- **Values through actions.** Let the cast show R3ICH in what they do: Arjun owns up to a copying mistake, Chloe posts the class-fund receipt, the class rechecks a receipt instead of rounding an impossible answer, a beach clean-up, a Teachers' Day gift, a community garden for the residents' committee. Never add a closing moral.
+- **Age 13–15.** Contexts teenagers live: NAPFA, CCAs (Robotics, Infocomm, Art, Enterprise Club), phone data plans, screen time, games, class funds, learning journeys, partner schools, family trips across the Causeway. No adult-only settings.
+- **Teachers' notes.** End `adult` with `<b>21st Century Competencies.</b>` and one sentence naming the strands the page's tasks build.
+- **Sec 1** retrofits them from `js/content/s1/think.js` (merged in `s1/index.js`; checks in `tools/verify/s1/think21.py`). **Sec 2 and Sec 3** write them inline in each topic's `practice` and `adult`, together with the §14 features (opening puzzle, try-first, explorers), which already practise the same competencies.

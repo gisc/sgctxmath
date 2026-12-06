@@ -168,4 +168,6 @@ chk('s1E2/2a', [min(tot(P, [0, 300, 700, 1000]) for P in range(0, 1001))])
 bl = [0, 300, 700, 1000, 1600]; best = min(range(0, 1601), key=lambda P: tot(P, bl)); chk('s1E2/a', [best, tot(best, bl)])
 users = [0] * 4 + [500] * 3 + [900] * 2; best = min(range(0, 901), key=lambda P: tot(P, users)); chk('s1E2/b', [best, 2 * tot(best, users)])
 pts = [-3, 1, 4, 8]; mn = min(tot(x / 2, pts) for x in range(-20, 30)); arg = [x / 2 for x in range(-20, 30) if tot(x / 2, pts) == mn]; chk('s1E2/c', 0 if (min(arg), max(arg)) == (1, 4) else -1)
+from think21 import think
+think(['s1t01', 's1t02', 's1t03', 's1t04', 's1t05', 's1t06', 's1t07', 's1M1', 's1E1', 's1E2'])
 done(['s1t01', 's1t02', 's1t03', 's1t04', 's1t05', 's1t06', 's1t07', 's1M1', 's1E1', 's1E2'])

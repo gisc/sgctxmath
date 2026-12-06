@@ -72,7 +72,7 @@ export function checkQuestion(q, resp) {
 }
 
 // Template tokens: {0}  simple input;  {f:0,1} fraction input;  {m:0,1,2} mixed-number input
-function renderTemplate(tpl, blanks) {
+export function renderTemplate(tpl, blanks) {
   return fmt(tpl)
     .replace(/\{m:(\d+),(\d+),(\d+)\}/g, (_, a, b, c) => `<span class="mixin">${inp(a, blanks, 'sm')}<span class="fin">${inp(b, blanks, 'sm')}<span class="bar"></span>${inp(c, blanks, 'sm')}</span></span>`)
     .replace(/\{f:(\d+),(\d+)\}/g, (_, a, b) => `<span class="fin">${inp(a, blanks, 'sm')}<span class="bar"></span>${inp(b, blanks, 'sm')}</span>`)
@@ -85,12 +85,20 @@ function inp(i, blanks, size) {
   return `<input class="blank ${size}" data-i="${i}" inputmode="${mode}" autocomplete="off" aria-label="${b.label || 'answer ' + (+i + 1)}">`;
 }
 
+// 21st Century Competencies (MOE 21CC) labels, shown as a small chip on a question that sets `think`.
+export const THINK = {
+  error: ['🔍', 'Spot the error'], explain: ['💬', 'Explain your thinking'], compare: ['⚖️', 'Compare methods'],
+  data: ['📊', 'Read the data'], team: ['🤝', 'Work it out together'], world: ['🌏', 'Around the world'],
+  create: ['💡', 'Invent your own'], check: ['✅', 'Does it make sense?'],
+};
+
 export function renderQuestion(q, n, topicId, onChange) {
   const el = h('article', { class: 'q', id: 'q-' + q.id });
   const lv = q.level || 1;
   el.innerHTML = `<div class="q-head"><div class="q-num">${n}</div>
     <div class="q-level" title="Difficulty ${lv} of 3">${'★'.repeat(lv)}<span class="off">${'★'.repeat(3 - lv)}</span></div>
     <span class="q-tag"></span></div>
+    ${THINK[q.think] ? `<div class="q-think">${THINK[q.think][0]} ${THINK[q.think][1]}</div>` : ''}
     <div class="q-prompt">${fmt(q.prompt)}</div>
     ${q.art ? `<div class="q-art">${typeof q.art === 'function' ? q.art() : q.art}</div>` : ''}`;
   const body = h('div', { class: 'q-body' });

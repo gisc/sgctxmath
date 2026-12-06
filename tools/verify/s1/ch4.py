@@ -80,4 +80,6 @@ chk('s1M5/3a', [int(1 / H(2001, 10))]); assert H(1, 8) > Fr(5, 2) and Fr(1,3)+Fr
 chk('s1M5/a', 0); assert Fr(3, 5) < H(3, 3) < 1
 chk('s1M5/b', [[X for X in range(1, 100) if H(X, 4) == Fr(319, 420)][0]]); assert H(3, 4) == Fr(57, 60) and H(5, 4) == Fr(533, 840)
 chk('s1M5/c', [int(1 / H(31, 10))])
+from think21 import think
+think(['s1t17', 's1t18', 's1M5'])
 done(['s1t17', 's1t18', 's1M5'])
