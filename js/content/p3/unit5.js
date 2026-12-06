@@ -292,7 +292,7 @@ const t13 = {
   skills: ['Right is +1, down is +7', 'Count in weeks', 'Patterns in a box of dates'],
   img: { src: 'img/p3/t13-banner.webp', alt: 'A mother lifting her son on a step stool to circle a date on a blank wall calendar in the kitchen, as his little sister watches' },
   explore: {
-    setup: 'Wei Ming says, "Tell me one date and its day, and I can make the whole month\'s calendar!" Chloe tests him: "The <b>5th</b> is a <b>Monday</b>, and the month has <b>31</b> days."',
+    setup: 'Wei Ming says, "Tell me one date and its day, and I can make the whole month\'s calendar!" Chloe is counting down to Christmas, so she tests him with December: "The <b>5th</b> is a <b>Monday</b>, and the month has <b>31</b> days."',
     img: { src: 'img/p3/t13-explore.webp', alt: 'Wei Ming proudly holding up a hand-drawn calendar grid in a classroom while Chloe looks on, amazed' },
     art: () => calendar(3, 31, { hl: [5, 12, 19, 26], label: 'A 31-day month calendar with Monday first. The 1st falls on a Thursday, and the Mondays 5, 12, 19 and 26 are highlighted' }),
     steps: [

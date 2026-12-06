@@ -108,7 +108,7 @@ const S1 = {
   skills: ['Adding negatives', 'Subtracting negatives', 'Number machines'],
   img: { src: 'img/p6/s1-banner.webp', alt: 'Teams of pupils at tables in a decorated school hall raise blank answer boards while a teacher at a lectern runs the quiz' },
   explore: {
-    setup: 'It is the P6 inter-class Quiz Bee in the school hall. A correct answer scores <b>+10</b>, a wrong answer scores <b>−5</b> and a pass scores 0. Every team starts at 0. Class 6 Kindness (Arjun, Aisyah, Wei Ming and Chloe) has a shaky start.',
+    setup: 'It is the P6 inter-class Quiz Bee in the school hall. A correct answer scores <b>+10</b>, a wrong answer scores <b>−5</b> and a pass scores 0. Every team starts at 0. Class 6 Kindness (Arjun, Aisyah, Wei Ming and Chloe) has a shaky start, but they stay calm and keep going.',
     img: { src: 'img/p6/s1-explore.webp', alt: 'Wei Ming, Aisyah, Arjun and Chloe at their team table; Arjun nervously holds up the answer board while Mdm Rahman reads a question at the microphone' },
     steps: [
       { who: 'arjun', mood: 'think', text: 'We got the first two questions wrong! 0 + (−5) + (−5) = <b>−10</b>. We are 10 points below zero!',

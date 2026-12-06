@@ -129,8 +129,8 @@ const t17 = {
     { id: 'e', level: 2, type: 'blanks', prompt: 'Dots make triangles: 1, 3, 6, … How many dots in the <b>next</b> triangle?',
       art: dotTriangles([1, 2, 3], { label: 'Triangles of dots: 1 dot, 3 dots, 6 dots' }),
       template: '{0} dots', blanks: [{ answer: 10 }], hint: 'Each new triangle adds a longer row.', solution: ['1, 1 + 2 = 3, 3 + 3 = 6. Next we add a row of 4.', '6 + 4 = <b>10</b> dots.'] },
-    { id: 'f', level: 2, type: 'blanks', prompt: 'A string of beads goes black, black, white, black, black, white, … How many <b>white</b> beads are there in the first <b>12</b> beads?',
-      template: '{0} white beads', blanks: [{ answer: 4 }], hint: 'Each group of 3 has 1 white bead.', solution: ['12 beads make 4 groups of 3.', 'Each group has 1 white bead: <b>4</b> white beads.'] },
+    { id: 'f', level: 2, type: 'blanks', prompt: 'Daniel hangs Christmas lights in his window for the whole block to enjoy. They go green, green, red, green, green, red, … How many <b>red</b> lights are there in the first <b>12</b> lights?',
+      template: '{0} red lights', blanks: [{ answer: 4 }], hint: 'Each group of 3 has 1 red light.', solution: ['12 lights make 4 groups of 3.', 'Each group has 1 red light: <b>4</b> red lights.'] },
     { id: 'g', level: 3, type: 'mcq', prompt: 'The letters go A, B, C, A, B, C, … What is the <b>20th</b> letter?', options: ['A', 'B', 'C'], answer: 1,
       hint: 'Groups of 3: the 18th letter ends the 6th group.', solution: ['3, 6, 9, 12, 15, 18 are all C.', 'The 19th is A and the 20th is <b>B</b>.'] },
     { id: 'h', level: 3, type: 'blanks', prompt: 'Aisyah builds a staircase pattern: step 1 uses 1 block, step 2 uses 3 blocks, step 3 uses 6 blocks, step 4 uses 10 blocks. How many blocks for <b>step 5</b>?',
@@ -147,7 +147,7 @@ const t18 = {
   skills: ['Ones column first', 'Carry and borrow', 'Check the whole sum'],
   img: { src: 'img/p1/t18-banner.webp', alt: 'Two children do their homework at a kitchen table set with sandwiches and cups of tea.' },
   explore: {
-    setup: 'Chloe spilled kaya on her homework. Two digits are hidden: <b>3A + B4 = 59</b>. What are A and B?',
+    setup: 'Chloe spilled kaya on her homework. She wipes it up and does not give up. Two digits are hidden: <b>3A + B4 = 59</b>. What are A and B?',
     img: { src: 'img/p1/t18-explore.webp', alt: 'Chloe holds her face in dismay: a blob of green kaya has landed on her open homework book.' },
     art: () => column(['3A', 'B4', '59'], '+', { label: 'Column addition: 3 A plus B 4 equals 59' }),
     steps: [

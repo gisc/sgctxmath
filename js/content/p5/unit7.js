@@ -32,7 +32,7 @@ const t18 = {
   img: { src: 'img/p5/t18-banner.webp', alt: 'Pupils filling a garden pond with two hoses of different sizes' },
   explore: {
     img: { src: 'img/p5/t18-explore.webp', alt: 'Two town council workers painting a void deck wall from opposite ends while two children watch' },
-    setup: 'The town council is repainting the void deck wall. Mr Hamid alone would take <b>6 days</b>. Mdm Lim alone would take <b>3 days</b>. If they work together, how many days will it take?',
+    setup: 'The town council is repainting the void deck wall. Mr Hamid alone would take <b>6 days</b>. Mdm Lim alone would take <b>3 days</b>. Aisyah and Wei Ming bring them cold drinks. If they work together, how many days will it take?',
     steps: [
       { who: 'weiming', mood: 'think', text: 'We don\'t know how long the wall is. How can we work anything out?' },
       { who: 'leo', text: 'Call the whole wall <b>1</b>. Mr Hamid paints ' + frac(1, 6) + ' of the wall each day, and Mdm Lim paints ' + frac(1, 3) + ' of the wall each day.' },

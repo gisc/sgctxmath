@@ -119,8 +119,8 @@ const L4 = {
   skills: ['Rise in water level', 'Overflow', 'Objects taller than the water'],
   img: { src: 'img/p6/l4-banner.webp', alt: 'Pupils in lab coats lower a stone and small toys into a beaker and a clear tank of water with a ruler on its side, while their teacher watches.' },
   explore: {
-    setup: 'For a science project, Arjun has a glass tank with a base of <b>20 cm by 15 cm</b>. The water is <b>10 cm</b> deep. He drops in a pebble from East Coast Park, and the water rises to <b>12.4 cm</b>. What is the volume of the pebble?',
-    img: { src: 'img/p6/l4-explore.webp', alt: 'Arjun drops a pebble into a clear glass tank of water with a ruler taped to its side; more pebbles and shells lie on the table.' },
+    setup: 'For a science project, Arjun has a glass tank with a base of <b>20 cm by 15 cm</b>. The water is <b>10 cm</b> deep. He drops in a pebble from his fish tank (pebbles and shells are left on the beach for everyone), and the water rises to <b>12.4 cm</b>. What is the volume of the pebble?',
+    img: { src: 'img/p6/l4-explore.webp', alt: 'Arjun drops a pebble from a bowl of fish-tank pebbles into a clear glass tank of water with a ruler taped to its side.' },
     art: () => tanks({ H: 16, d0: 10, d1: 12.4, W: 20, s: 9 }),
     steps: [
       { who: 'arjun', mood: 'think', text: 'The pebble is a bumpy shape. How can I measure it?' },

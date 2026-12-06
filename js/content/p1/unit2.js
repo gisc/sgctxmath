@@ -59,7 +59,7 @@ const t04 = {
   skills: ['Line up one end', 'Count squares', 'Taller than, shorter than'],
   img: { src: 'img/p1/t04-banner.webp', alt: 'Four children at a table compare the lengths of pencils, rulers, paper strips and a ribbon.' },
   explore: {
-    setup: 'Wei Ming, Aisyah and Arjun argue about whose pencil is the <b>longest</b>. Each of them holds the pencil up high. How can they find out for sure?',
+    setup: 'Wei Ming, Aisyah and Arjun each think their own pencil is the <b>longest</b>. Each of them holds the pencil up high. How can they find out fairly, without quarrelling?',
     img: { src: 'img/p1/t04-explore.webp', alt: 'Wei Ming, Aisyah and Arjun hold their pencils up high side by side, laughing.' },
     art: () => rods([{ name: 'Wei Ming', len: 8 }, { name: 'Aisyah', len: 10 }, { name: 'Arjun', len: 7 }], { n: 11, label: 'Three pencils on squared paper, lined up at the left: Wei Ming 8 squares, Aisyah 10 squares, Arjun 7 squares' }),
     steps: [

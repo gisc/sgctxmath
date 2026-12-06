@@ -132,7 +132,7 @@ const t13 = {
     { title: '÷ and × are partners', text: '48 ÷ 3 = 16 means 16 × 3 = 48.' },
     { title: 'Missing number first', text: '□ ÷ 5 = 7 → □ = 7 × 5 = 35.' },
     { title: 'Missing divisor', text: '40 ÷ □ = 8 → □ × 8 = 40 → □ = 5.' },
-    { title: 'Try and check', text: 'List the times-table answers in the right range.' },
+    { title: 'Try and check', text: 'List the times-table answers in the right range. A <b>remainder</b> is always smaller than the number you divide by.' },
   ],
   practice: [
     { id: 'a', level: 1, type: 'blanks', prompt: 'Find the missing number.',
@@ -377,7 +377,7 @@ const L4 = {
   skills: ['Spot the hidden sums', 'Use times tables', 'Add up the parts'],
   img: { src: 'img/p2/l4-banner.webp', alt: 'A lush bird park with hornbills, macaws, parrots and cockatoos in the trees and three flamingos wading in a pool below a waterfall.' },
   explore: {
-    setup: 'At Bird Paradise, Wei Ming\'s guide reads out a riddle: "<i>One bird, then one more, / three fours on the shore, / five sixes in the trees, / seven eights on the breeze.</i>" "There are exactly a hundred birds in this rhyme," she says. Can you find them?',
+    setup: 'At Bird Paradise, Wei Ming\'s class walks quietly so as not to frighten the birds. Their guide reads out a riddle: "<i>One bird, then one more, / three fours on the shore, / five sixes in the trees, / seven eights on the breeze.</i>" "There are exactly a hundred birds in this rhyme," she says. Can you find them?',
     img: { src: 'img/p2/l4-explore.webp', alt: 'At Bird Paradise a guide points up at macaws, toucans and hummingbirds in the trees as Wei Ming and his classmates look up excitedly from the boardwalk.' },
     steps: [
       { who: 'weiming', mood: 'think', text: 'I only see small numbers: 1, 3, 4, 5, 6, 7, 8. How can that be a hundred?' },

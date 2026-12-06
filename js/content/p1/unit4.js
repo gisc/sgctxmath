@@ -112,7 +112,7 @@ const t10 = {
   skills: ['Number bonds to 10', 'Pair numbers that make 10', 'Borrow to make a ten'],
   img: { src: 'img/p1/t10-banner.webp', alt: 'A busy school canteen: pupils queue at a food stall and eat at long tables.' },
   explore: {
-    setup: 'At recess, Arjun buys snacks. He pays <b>7</b> coins, <b>8</b> coins, <b>3</b> coins and <b>2</b> coins at four stalls. Chloe says she can add them in her head in one go. How?',
+    setup: 'At recess, Arjun buys snacks. He pays <b>7</b> coins, <b>8</b> coins, <b>3</b> coins and <b>2</b> coins at four stalls. Each time, he says, "Thank you, Auntie!" Chloe says she can add up his coins in her head in one go. How?',
     img: { src: 'img/p1/t10-explore.webp', alt: 'Arjun holds out his coins to a smiling canteen auntie at a fruit and snack stall, with Chloe beside him.' },
     art: () => tenFrames([[7, 3], [8, 2]], { label: 'Two full ten-frames: 7 red and 3 blue make 10; 8 red and 2 blue make 10' }),
     steps: [
@@ -182,7 +182,7 @@ const L1 = {
       template: '${0}', blanks: [{ answer: 8 }], hint: '5 + 2 + 1.', solution: ['$5 + $2 + $1 = <b>$8</b>.'] },
     { id: 'b', level: 1, type: 'blanks', prompt: 'What is the <b>fewest</b> number of pieces (using $1, $2 and $5) to make <b>$7</b>?',
       template: '{0} pieces', blanks: [{ answer: 2 }], hint: 'Start with a $5 note.', solution: ['$7 = $5 + $2.', 'That is <b>2</b> pieces.'] },
-    { id: 'c', level: 1, type: 'blanks', prompt: 'Wei Ming pays for a <b>$4</b> book with a <b>$5</b> note. How much change does he get?',
+    { id: 'c', level: 1, type: 'blanks', prompt: 'Wei Ming pays for a <b>$4</b> book with a <b>$5</b> note. He checks his change before he leaves the counter. How much change should he get?',
       template: '${0}', blanks: [{ answer: 1 }], hint: '5 − 4.', solution: ['$5 − $4 = <b>$1</b>.'] },
     { id: 'd', level: 2, type: 'blanks', prompt: 'What is the <b>fewest</b> number of pieces (using $1, $2 and $5) to make <b>$9</b>?',
       template: '{0} pieces', blanks: [{ answer: 3 }], hint: '$5 first, then $4 more.', solution: ['$9 = $5 + $2 + $2.', 'That is <b>3</b> pieces.'] },

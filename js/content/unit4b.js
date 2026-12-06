@@ -139,6 +139,7 @@ const t12 = {
   title: 'Multiplication Digit Puzzles',
   intro: 'Some digits in a multiplication have gone missing! Use the <b>last digit</b> and some smart <b>estimating</b> to track them down, like a maths detective.',
   skills: ['Multiplication', 'Last-digit clues', 'Estimation'],
+  img: { src: 'img/p4/t12-banner.webp', alt: 'Wei Ming doing his homework at a kopitiam table beside a cup of kopi' },
   art: () => svg('0 0 360 220', `<rect width="360" height="220" rx="20" fill="#fff6e4"/>
     ${paper(26, 18, 170, 188, -4)}
     ${placed(mulInner({ a: 'a6', b: '7', p: 'b52' }), 52, 30, .95)}
@@ -147,7 +148,8 @@ const t12 = {
     ${leo({ x: 284, y: 112, s: .6, pose: 'point' })}
     <text x="286" y="30" text-anchor="middle" ${HEAD} font-size="19" fill="#d6453a">Find the</text><text x="286" y="52" text-anchor="middle" ${HEAD} font-size="19" fill="#d6453a">missing digits!</text>`, 'A multiplication with missing digits, a magnifying glass and Leo pointing'),
   explore: {
-    setup: 'Wei Ming was doing his homework at the kopitiam when a cup of kopi tipped over! Three digits in one multiplication are now hidden under the stain. Each lettered box hides one digit.',
+    setup: 'Wei Ming was doing his homework at the kopitiam when a cup of kopi tipped over! The stall auntie brings a cloth, and Wei Ming thanks her and helps to wipe the table. He decides to rescue his work instead of giving up. Three digits in one multiplication are now hidden under the stain. Each lettered box hides one digit.',
+    img: { src: 'img/p4/t12-explore.webp', alt: 'Wei Ming looking dismayed at spilt kopi on his homework while an auntie brings a cloth' },
     art: () => svg('0 0 340 300', `<rect width="340" height="300" rx="20" fill="#fff1dc"/>
       <rect x="0" y="0" width="340" height="56" rx="20" fill="#ffd8a8"/><path d="M0 40 h340" stroke="#0f9d94" stroke-width="10" stroke-dasharray="26 14"/>
       ${kid('weiming', { x: 74, y: 104, s: .86, mood: 'think', pose: 'think' })}
@@ -233,6 +235,7 @@ const t13 = {
   title: 'Division Digit Puzzles',
   intro: 'A long division has lost some of its digits. Every row is a clue: the products, the bring-downs and the remainders. Can you rebuild it?',
   skills: ['Long division', 'Remainders', 'Working backwards'],
+  img: { src: 'img/p4/t13-banner.webp', alt: 'Children with umbrellas at a bus stop as a bus arrives in the rain' },
   art: () => svg('0 0 360 220', `<rect width="360" height="220" rx="20" fill="#eaf6ff"/>
     <rect x="18" y="14" width="214" height="194" rx="12" fill="#c98b55" stroke="${A.ink}" stroke-width="3"/>
     <rect x="28" y="24" width="194" height="174" rx="6" fill="#2f6f5e"/>
@@ -243,7 +246,8 @@ const t13 = {
     <rect x="252" y="196" width="88" height="8" rx="4" fill="#9edcaa"/>`, 'A chalkboard with a long division puzzle and Arjun waving'),
   explore: {
     setup: 'Aisyah\'s long division worksheet got caught in the rain at the bus stop. Some digits were washed away! Each lettered box hides one digit.',
-    art: () => svg('0 0 340 300', `<rect width="340" height="300" rx="20" fill="#e2efff"/>
+    img: { src: 'img/p4/t13-explore.webp', alt: 'Aisyah at a sheltered bus stop in the rain, holding a damp worksheet' },
+    svgArt: () => svg('0 0 340 300', `<rect width="340" height="300" rx="20" fill="#e2efff"/>
       ${A.cloud(20, 18, .9)}${A.cloud(230, 28, .8)}${rain(20, 60, 300, 150, 22)}
       <rect x="150" y="84" width="176" height="16" rx="6" fill="#4aa8ff" stroke="${A.ink}" stroke-width="3"/>
       <rect x="160" y="100" width="10" height="150" fill="#9aa4b5" stroke="${A.ink}" stroke-width="2.5"/><rect x="306" y="100" width="10" height="150" fill="#9aa4b5" stroke="${A.ink}" stroke-width="2.5"/>
@@ -413,6 +417,7 @@ const S1 = {
   title: 'The Sports Day Relay Plan',
   intro: 'Can a house with <i>slightly slower</i> runners still win the relay trophy? On Sports Day, Wei Ming finds a way, just by changing the running order!',
   skills: ['Strategy', 'Listing all cases', 'Comparing decimals'],
+  img: { src: 'img/p4/s1-banner.webp', alt: 'Pupils in red and blue house T-shirts running a relay race on Sports Day' },
   art: () => svg('0 0 360 220', `<rect width="360" height="220" rx="20" fill="#e6f5ff"/>
     ${A.cloud(150, 50, .7)}${A.cloud(250, 62, .55)}
     ${A.hdb(14, 58, 60, 70, '#ffe3b3', 5)}${A.hdb(286, 48, 60, 80, '#d9e8ff', 6)}
@@ -429,6 +434,7 @@ const S1 = {
   explore: {
     title: 'The Story',
     setup: 'It is Sports Day at Harmony Primary School! The last event is the <b>P4 House Relay</b>. Each house sends <b>3 runners</b>, one for each 100 m leg. The stopwatch team times every leg, and on each leg the house with the <b>faster</b> runner wins that leg. Win <b>2 of the 3 legs</b> and your house takes the trophy. Wei Ming is the <b>Blue House</b> captain. The <b>Red House</b> captain, Priya, has already pinned her running order on the board.',
+    img: { src: 'img/p4/s1-explore.webp', alt: 'Wei Ming and Priya, the two house captains, studying the relay notice board beside the track' },
     art: () => svg('0 0 340 300', `<rect width="340" height="300" rx="20" fill="#e6f5ff"/>
       <rect x="0" y="196" width="340" height="104" fill="#9edcaa"/>
       <path d="M0 262 H340 V280 Q340 300 320 300 H20 Q0 300 0 280z" fill="${TRACK}"/><path d="M0 280 H340" stroke="#fff" stroke-width="3"/>

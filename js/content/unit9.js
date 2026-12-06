@@ -129,9 +129,11 @@ const t23 = {
   title: 'Page Number Problems',
   intro: 'How many digits does it take to number every page of a book? Instead of counting one by one, split the pages into groups, count each group, and <b>add</b>. That is the <b>addition principle</b>!',
   skills: ['Splitting into cases', 'Place value', 'Working backwards'],
+  img: { src: 'img/p4/t23-banner.webp', alt: 'Rows of letterboxes at an HDB void deck' },
   art: t23art,
   explore: {
     setup: 'At an HDB block in Punggol, the void deck has <b>128</b> new letterboxes, numbered 1 to 128. Uncle Hassan from the Residents\' Committee will number them with digit stickers, one sticker for each digit. So letterbox 7 needs 1 sticker, and letterbox 25 needs 2 stickers.',
+    img: { src: 'img/p4/t23-explore.webp', alt: 'Uncle Hassan sticking labels on the letterboxes while Arjun and Aisyah watch' },
     art: exploreArt,
     steps: [
       { who: 'arjun', mood: 'think', text: 'How many stickers must Uncle Hassan buy? Do we have to write 1, 2, 3, … all the way to 128 and count every digit?' },
@@ -155,6 +157,7 @@ const t23 = {
     { title: 'How many from a to b?', text: 'Last − first + 1. Pages 10 to 99: 99 − 10 + 1 = <b>90</b> pages, not 89.' },
     { title: 'Handy totals', text: 'Pages 1 to 9 use 9 digits. Pages 10 to 99 use 90 × 2 = 180 digits. So pages 1 to 99 use <b>189</b> digits. Every page from 100 to 999 uses 3 digits.' },
     { title: 'Counting one digit', text: 'Count place by place: ones, tens, hundreds. Then add. A number such as 77 has two 7s, so it is counted once in each place.' },
+    { title: 'Count the opposite', text: 'When the numbers you want are hard to count (pages <b>without</b> a 4), count the ones you do not want and take them away from the total.' },
   ],
   practice: [
     { id: 'a', level: 1, type: 'blanks', prompt: 'Siti\'s class makes a Hari Raya recipe booklet with <b>75</b> pages. The pages are numbered 1, 2, 3, …, 75. How many digits are used to number all the pages?',
@@ -188,6 +191,10 @@ const t23 = {
       solution: ['8 only in the ones place: 8, 18, 28, 38, 48, 58, 68, 78, 98 → 9 pages', '8 only in the tens place: 80, 81, …, 89 but not 88 → 9 pages', '8 in both places: 88 → 1 page', 'Pages 100 to 120: 108 and 118 → 2 pages',
         '<table class="tbl" style="font-size:15px"><thead><tr><th style="padding:5px 8px">Group</th><th style="padding:5px 8px">Pages</th></tr></thead><tbody><tr><td style="padding:5px 8px">8 only in ones place (1–99)</td><td style="padding:5px 8px">9</td></tr><tr><td style="padding:5px 8px">8 only in tens place (1–99)</td><td style="padding:5px 8px">9</td></tr><tr><td style="padding:5px 8px">8 in both places</td><td style="padding:5px 8px">1</td></tr><tr><td style="padding:5px 8px">100 to 120</td><td style="padding:5px 8px">2</td></tr><tr><th style="padding:5px 8px">Total</th><td class="hl" style="padding:5px 8px"><b>21</b></td></tr></tbody></table>',
         'Pages with an 8: 9 + 9 + 1 + 2 = <b>21</b>', 'Pages with no 8: 120 − 21 = <b>99</b>'] },
+    { id: 'j', level: 2, type: 'blanks', prompt: 'A class library numbers its books from <b>1</b> to <b>99</b>. Mrs Pillai wants every label that does <b>not</b> contain the digit <b>4</b>. How many labels is that?',
+      template: '{0} labels', blanks: [{ answer: 80 }],
+      hint: 'It is easier to count the labels that <b>do</b> contain a 4, then take them away from 99.',
+      solution: ['Labels with a 4 in the ones place: 4, 14, 24, …, 94: <b>10</b>.', 'Labels with a 4 in the tens place: 40 to 49: <b>10</b>. But 44 is in both lists, so 10 + 10 − 1 = <b>19</b> labels contain a 4.', 'Labels without a 4: 99 − 19 = <b>80</b>.'] },
     { id: 'g', level: 3, type: 'blanks', prompt: 'Mrs Goh prints a handbook for her school\'s Sports Day. The page numbers, starting from page 1, use exactly <b>25</b> zeros. What is the <b>smallest</b> possible number of pages? What is the <b>largest</b> possible number of pages?',
       template: 'Smallest: {0} pages<br>Largest: {1} pages', blanks: [{ answer: 150 }, { answer: 159 }],
       hint: 'Count the zeros group by group: pages 1 to 99, then page 100, then 101 to 109, then 110, 120, 130, … Keep a running total until it reaches 25.',

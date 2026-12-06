@@ -32,8 +32,8 @@ const t04 = {
   skills: ['Equal groups', 'Rows and columns', 'Sharing and grouping'],
   img: { src: 'img/p2/t04-banner.webp', alt: 'An auntie in her kitchen uses tongs to pack curry puffs from a big basket into paper boxes.' },
   explore: {
-    setup: 'Chloe\'s aunt packs curry puffs into boxes for a party. There are <b>4</b> boxes and each box holds <b>3</b> curry puffs. How many curry puffs are there? Then the <b>12</b> puffs are shared equally by <b>4</b> children. How many does each child get?',
-    img: { src: 'img/p2/t04-explore.webp', alt: 'A mother shares curry puffs onto plates, three on each, while four excited children wait round the dining table.' },
+    setup: 'Chloe\'s aunt packs curry puffs into boxes for her Christmas party with the neighbours. There are <b>4</b> boxes and each box holds <b>3</b> curry puffs. How many curry puffs are there? Then the <b>12</b> puffs are shared equally by <b>4</b> children. How many does each child get?',
+    img: { src: 'img/p2/t04-explore.webp', alt: 'In a flat decorated for Christmas, an auntie shares curry puffs onto plates while four excited children from the neighbourhood wait round the dining table.' },
     art: () => dots(4, 3, { label: '4 rows of 3 dots standing for 4 boxes of 3 curry puffs' }),
     steps: [
       { who: 'chloe', text: 'I can count them: 3, 6, 9, 12. That\'s 3 + 3 + 3 + 3.' },
@@ -57,8 +57,8 @@ const t04 = {
       art: dots(3, 6, { label: '3 rows of 6 dots', color: '#4aa8ff' }),
       template: '{0} rows of {1} = {2}', blanks: [{ answer: 3, label: 'rows' }, { answer: 6, label: 'in each row' }, { answer: 18, label: 'total' }],
       hint: 'Count the rows, then count one row.', solution: ['3 rows of 6: 3 × 6 = <b>18</b> stickers.'] },
-    { id: 'c', level: 1, type: 'blanks', prompt: 'Mum shares <b>12</b> sweets equally on <b>3</b> plates. How many sweets are on each plate?',
-      art: plates(3, 4, { label: '12 sweets shared equally onto 3 plates' }),
+    { id: 'c', level: 1, type: 'blanks', prompt: 'For Hari Raya, Aisyah\'s mum shares <b>12</b> pineapple tarts equally on <b>3</b> plates for visitors. How many tarts are on each plate?',
+      art: plates(3, 4, { label: '12 tarts shared equally onto 3 plates' }),
       template: '12 ÷ 3 = {0}', blanks: [{ answer: 4 }],
       hint: 'Deal the sweets out one at a time to each plate.', solution: ['12 shared equally into 3 groups: <b>4</b> on each plate.'] },
     { id: 'd', level: 2, type: 'blanks', prompt: 'Wei Ming takes 5 away again and again: 20 − 5 − 5 − 5 − 5 = 0. Write this as a division.',

@@ -226,7 +226,7 @@ const t05 = {
   skills: ['Inequality signs', 'Solving step by step', 'Whole-number answers'],
   img: { src: 'img/p6/t05-banner.webp', alt: 'Pupils queue with coupons between a ring-toss stall and a duck-fishing pool at a school carnival on the field' },
   explore: {
-    setup: 'Wei Ming has <b>$20</b> to spend at the school carnival. Entry costs <b>$4</b> and each game coupon costs <b>$3</b>. How many coupons can he buy?',
+    setup: 'Wei Ming has <b>$20</b> to spend at the school carnival, which is raising money for a children\'s home. Entry costs <b>$4</b> and each game coupon costs <b>$3</b>. How many coupons can he buy?',
     img: { src: 'img/p6/t05-explore.webp', alt: 'Wei Ming counts his dollar notes at a carnival coupon booth while two friends wait and a parent volunteer holds a roll of coupons' },
     steps: [
       { who: 'weiming', mood: 'think', text: 'If I spend exactly $20: 4 + 3 × x = 20, so 3 × x = 16 and x = 5⅓. But I can\'t buy a third of a coupon!' },

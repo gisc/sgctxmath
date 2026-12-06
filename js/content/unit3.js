@@ -211,9 +211,11 @@ const t07 = {
   title: 'Cutting Up Shapes',
   intro: 'Can you cut a shape into pieces that are exactly the same? It\'s like a puzzle in reverse! You\'ll also learn to find areas by cutting a shape up and moving the pieces.',
   skills: ['Identical pieces', 'Area', 'Spatial sense'],
+  img: { src: 'img/p4/t07-banner.webp', alt: 'Children cutting coloured card into pieces at a community centre craft table' },
   art: t07banner,
   explore: {
-    setup: 'At the community centre craft corner, Mdm Rahimah gives Wei Ming, Aisyah, Arjun and Chloe <b>one</b> piece of card made of small squares. They must cut it along the lines into <b>4 identical pieces</b>, one each.',
+    setup: 'At the community centre craft corner, Mdm Rahimah gives Wei Ming, Aisyah, Arjun and Chloe <b>one</b> piece of card made of small squares. They must cut it along the lines into <b>4 identical pieces</b>, one each, to decorate for the centre\'s Christmas party.',
+    img: { src: 'img/p4/t07-explore.webp', alt: 'Wei Ming, Aisyah, Arjun and Chloe around a craft table with a sheet of grid paper, their teacher watching' },
     art: () => {
       const g = grid(STAIR, { u: 26, pad: 0, ox: 118, oy: 46 });
       return svg('0 0 340 300', `<rect width="340" height="300" rx="20" fill="#fff6e4"/>
@@ -370,9 +372,11 @@ const t08 = {
   title: 'Finding Angles Smartly',
   intro: 'No protractor? No problem! A few angle facts let you work out angles you can\'t measure: on straight roads, on clocks, in triangles and even in folded paper.',
   skills: ['Angles', 'Straight lines', 'Triangles'],
+  img: { src: 'img/p4/t08-banner.webp', alt: 'Pupils using protractors and rulers at their desks during a maths lesson' },
   art: t08banner,
   explore: {
     setup: 'During a maths lesson, Leo draws two straight lines crossing on the whiteboard. Chloe measures <b>one</b> of the four angles with her protractor. It is <b>40°</b>.',
+    img: { src: 'img/p4/t08-explore.webp', alt: 'Chloe measuring an angle with a protractor at the classroom whiteboard' },
     art: () => {
       const O = [170, 95];
       return svg('0 0 340 300', `<rect width="340" height="300" rx="20" fill="#eafaf0"/>
@@ -500,9 +504,11 @@ const L2 = {
   title: 'Beautiful Tessellations',
   intro: 'Look down at the floor of a kopitiam, a void deck or an old shophouse. The tiles fit together perfectly, with no gaps! What is the secret? It\'s all about angles.',
   skills: ['Tiling patterns', 'Angles at a point', 'Real life'],
+  img: { src: 'img/p4/l2-banner.webp', alt: 'Colourful Peranakan shophouses with patterned tiles in Joo Chiat' },
   art: L2banner,
   explore: {
     setup: 'Aisyah visits her grandmother\'s shophouse in Joo Chiat, which has beautiful <b>Peranakan tiles</b>. On the way home, she notices that the void deck of her HDB block has <b>hexagon</b> tiles.',
+    img: { src: 'img/p4/l2-explore.webp', alt: 'Aisyah admiring the patterned Peranakan floor tiles in her grandmother\'s shophouse' },
     art: () => svg('0 0 340 300', `<rect width="340" height="300" rx="20" fill="#eef4ff"/>
       <rect x="0" y="0" width="340" height="40" rx="20" fill="#d4dbe8"/><rect x="0" y="28" width="340" height="14" fill="#c2cadb" ${S}/>
       <rect x="22" y="42" width="34" height="168" fill="#f3e3c3" ${S}/><rect x="284" y="42" width="34" height="168" fill="#f3e3c3" ${S}/>

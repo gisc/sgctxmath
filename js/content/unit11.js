@@ -219,6 +219,7 @@ const t25 = {
   title: 'Overlapping Groups: Venn Diagrams',
   intro: 'When some people belong to two or three groups at once, simply adding up the groups counts them more than once! Learn to sort everyone into a Venn diagram, fill it from the middle outwards, and count each person exactly once.',
   skills: ['Venn diagrams', 'Counting without double-counting', 'Working from the middle'],
+  img: { src: 'img/p4/t25-banner.webp', alt: 'Pupils in choir, badminton and robotics CCAs on the school field' },
   art: () => svg('0 0 360 220', panel(360, 220, `
     <rect width="360" height="110" fill="#dff3ff"/>${A.cloud(18, 12, .7)}${A.cloud(250, 20, .55)}
     <circle cx="326" cy="34" r="18" fill="#ffd45c"/>
@@ -237,6 +238,7 @@ const t25 = {
     'Three overlapping hula hoops on a school field labelled Choir, Badminton and Robotics, with pupils and Leo standing inside the overlaps'),
   explore: {
     setup: 'Mr Rahman\'s class, 4 Kindness, has <b>30</b> pupils. For the end-of-year class party, class monitor Chloe asks, "Hands up if you want <b>satay</b>!" and then, "Hands up if you want <b>mee siam</b>!" Pupils may put up their hands both times.',
+    img: { src: 'img/p4/t25-explore.webp', alt: 'Chloe counting raised hands as class monitor before the class party' },
     art: classroom,
     steps: [
       { who: 'chloe', mood: 'think', text: 'Satay: <b>19</b> hands. Mee siam: <b>14</b> hands. So 19 + 14 = 33 pupils want food… but our class has only <b>30</b> pupils! How can that be?' },

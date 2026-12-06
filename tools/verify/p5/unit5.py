@@ -43,4 +43,7 @@ chk('g', (catch(15 * 80, 200, 80), 200 * catch(1200, 200, 80)), (10, 2000))
 v = next(v for v in range(1, 1000) if 6 * (1000 - v) == 10 * (800 - v)); g = 6 * (1000 - v)
 chk('h', next(b for b in range(v + 1, 3000) if 8 * (b - v) == g), 875)
 chk('i', sum(1 for t in range(1, 46) if (240 - 200) * t % 400 == 0), 4)
+from fractions import Fraction as _F
+_D = 1; _b = [(vb, vw) for vb in [_F(k, 120) for k in range(1, 240)] for vw in [_F(k, 120) for k in range(1, 240)] if vb > vw and _D / (vb - vw) == 12 and _D / (vb + vw) == 4]
+chk('j', [int(_D / vb) for vb, vw in _b], [6])
 print('ALL OK' if ok else 'PROBLEMS FOUND')

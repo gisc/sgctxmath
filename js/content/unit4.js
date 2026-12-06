@@ -152,6 +152,7 @@ const t09 = {
   title: 'Planning Time Wisely',
   intro: 'Why stand around waiting? Smart planners do jobs at the same time, keep the pan full and let the quickest person go first. Let\'s save some minutes!',
   skills: ['Timelines', 'Overlapping jobs', 'Best order'],
+  img: { src: 'img/p4/t09-banner.webp', alt: 'An HDB kitchen in the morning with a kettle, a toaster, kaya and mugs of Milo' },
   art: () => svg('0 0 360 220', `<rect width="360" height="220" rx="20" fill="#fff4dd"/>
     <rect x="0" y="0" width="360" height="60" rx="20" fill="#ffe1b0"/>
     ${clock(44, 32, 22, 20)}
@@ -163,7 +164,8 @@ const t09 = {
     <text x="282" y="176" text-anchor="middle" ${NF} font-size="15" fill="${INK}">boils by itself</text>`, 'A frying pan with two prata on a stove, a boiling kettle and a clock'),
   explore: {
     setup: 'It is Saturday morning. Chloe wants to make Milo and kaya toast for her family <b>as quickly as possible</b>. She has 6 jobs to do.',
-    art: () => svg('0 0 340 300', `<rect width="340" height="300" rx="20" fill="#eaf6ff"/>
+    img: { src: 'img/p4/t09-explore.webp', alt: 'Chloe making Milo and kaya toast in her HDB kitchen in the morning' },
+    svgArt: () => svg('0 0 340 300', `<rect width="340" height="300" rx="20" fill="#eaf6ff"/>
       <rect x="0" y="0" width="340" height="150" rx="20" fill="#dff0ff"/>
       <rect x="226" y="24" width="90" height="70" rx="8" fill="#fff" ${S}/><path d="M271 24 v70 M226 59 h90" stroke="${INK}" stroke-width="3"/>
       ${clock(150, 48, 30, 45)}
@@ -260,6 +262,7 @@ const t10 = {
   title: 'Choosing the Best Meeting Point',
   intro: 'Where should a bus stop go so that everyone walks the least? Not always in the middle of the road! Discover the surprising "middle person" rule.',
   skills: ['Number lines', 'Distance', 'Reasoning'],
+  img: { src: 'img/p4/t10-banner.webp', alt: 'A straight, leafy road between HDB blocks leading to a community library' },
   art: () => svg('0 0 360 220', `<rect width="360" height="220" rx="20" fill="#e9f7ff"/>
     ${A.cloud(20, 18, .8)}${A.cloud(250, 12, .65)}
     <path d="M0 130 h360 v70 q0 20 -20 20 h-320 q-20 0 -20 -20z" fill="#9edcaa"/>
@@ -271,6 +274,7 @@ const t10 = {
     <text x="180" y="206" text-anchor="middle" ${HF} font-size="18" fill="${INK}">Where is the best spot?</text>`, 'Three HDB blocks along a road and a bus stop with a question mark'),
   explore: {
     setup: 'Arjun, Chloe and Wei Ming live along the same straight road, Jalan Bunga. They want to meet at one spot and then walk to the community library together. Where should they meet so that their <b>total</b> walking distance is the least?',
+    img: { src: 'img/p4/t10-explore.webp', alt: 'Arjun, Chloe and Wei Ming walking along a straight road towards the library' },
     art: () => svg('0 0 340 300', `<rect width="340" height="300" rx="20" fill="#fff6e4"/>
       <path d="M0 214 q170 -24 340 0 v66 q0 20 -20 20 h-300 q-20 0 -20 -20z" fill="#9edcaa"/>
       <rect x="10" y="226" width="320" height="24" rx="12" fill="#e9d8b8" ${S}/>
@@ -373,6 +377,7 @@ const t11 = {
   title: 'Detective Logic Games',
   intro: 'Someone ate the last kueh, and somebody is not telling the truth! Put on your detective hat and use clues, tables and clever "suppose" thinking to crack each case.',
   skills: ['Logic', 'Truth and lies', 'Logic grids'],
+  img: { src: 'img/p4/t11-banner.webp', alt: 'Two children in detective hats searching a classroom with magnifying glasses' },
   art: () => svg('0 0 360 220', `<rect width="360" height="220" rx="20" fill="#f1edff"/>
     <g transform="translate(150 30)"><rect width="180" height="150" rx="12" fill="#fff" ${S}/>
       ${[1, 2, 3].map(i => `<line x1="${i * 45}" y1="0" x2="${i * 45}" y2="150" stroke="${INK}" stroke-width="2.4"/>`).join('')}
@@ -386,8 +391,9 @@ const t11 = {
     ${detHat(70, 200, .9)}
     <text x="250" y="206" text-anchor="middle" ${HF} font-size="18" fill="${INK}">Who did it?</text>`, 'A magnifying glass and a logic grid with ticks and crosses'),
   explore: {
-    setup: 'After the class party, the last piece of kueh lapis has disappeared! One of four classmates ate it. Each of them says one sentence. Mr Rahman knows that <b>exactly one</b> of the four is lying. Chloe and Arjun put on their detective hats.',
-    art: () => svg('0 0 340 300', `<rect width="340" height="300" rx="20" fill="#fff0f5"/>
+    setup: 'After the class party, the last piece of kueh lapis has disappeared! One of four classmates ate it. Each of them says one sentence. Mr Rahman knows that <b>exactly one</b> of the four is lying. Mr Rahman hopes the one who ate it will simply own up. Meanwhile, Chloe and Arjun put on their detective hats.',
+    img: { src: 'img/p4/t11-explore.webp', alt: 'Chloe and Arjun in detective hats inspecting an empty plate of crumbs after the class party' },
+    svgArt: () => svg('0 0 340 300', `<rect width="340" height="300" rx="20" fill="#fff0f5"/>
       <rect x="0" y="0" width="340" height="70" rx="20" fill="#ffd8e6"/>
       ${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${20 + i * 54} 30 l12 18 l12 -18" fill="none" stroke="${['#ff6b5b', '#ffc94a', '#3dbb6b', '#4aa8ff', '#7b61ff', '#0f9d94'][i]}" stroke-width="5" stroke-linecap="round"/>`).join('')}
       ${kid('chloe', { x: 70, y: 110, s: .82, pose: 'stand' })}${detHat(70, 82, .72)}

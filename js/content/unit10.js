@@ -166,6 +166,7 @@ const t24 = {
   title: 'Lining Up with Special Conditions',
   intro: 'How many ways can you pick a meal set, or line up for a photo? When a job is done in steps, <b>multiply</b> the choices at each step. Then learn the tricks for friends who must (or must not!) stand together.',
   skills: ['Multiplication principle', 'Slots and tree diagrams', 'Arrangements with conditions'],
+  img: { src: 'img/p4/t24-banner.webp', alt: 'Children taking a photo together at the Supertrees in Gardens by the Bay' },
   art: () => svg('0 0 360 220', `<rect width="360" height="220" rx="20" fill="#e6f4ff"/>
     ${A.cloud(140, 14, .7)}
     ${flyer(66, 64, 38)}
@@ -182,6 +183,7 @@ const t24 = {
     ${kid('chloe', { x: 296, y: 128, s: .55, pose: 'wave', flip: true })}`, 'Four friends lining up for a photo at Marina Bay, with Aisyah and Arjun glued together in one block'),
   explore: {
     setup: 'After a morning at Gardens by the Bay, Wei Ming, Aisyah, Arjun and Chloe stop at a <b>hawker centre</b> nearby. One stall sells a <b>$5 lunch set</b>: choose 1 main (chicken rice, nasi lemak or mee goreng) and 1 drink (teh or bandung).',
+    img: { src: 'img/p4/t24-explore.webp', alt: 'Wei Ming, Aisyah, Arjun and Chloe choosing lunch sets at a hawker centre' },
     art: () => svg('0 0 340 300', `<rect width="340" height="300" rx="20" fill="#fff6e4"/>
       <path d="M0 20 q0 -20 20 -20 h300 q20 0 20 20 v34 h-340z" fill="${TEAL}"/><path d="M0 54 h340" stroke="${INK}" stroke-width="3"/>
       ${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M${i * 44 + 4} 54 q22 18 44 0" fill="#fff" ${S} stroke-width="2.5"/>`).join('')}
@@ -201,7 +203,7 @@ const t24 = {
       { who: 'leo', text: 'Let\'s draw a <b>tree diagram</b> so we don\'t miss any. First a main: 3 branches. From <b>each</b> main, a drink: 2 more branches. Then count the ends.',
         art: () => treeArt(EX_MAINS, EX_DRINKS, { label: 'Tree diagram: 3 mains, each branching into 2 drinks, making 6 lunch sets' }) },
       { who: 'aisyah', text: 'Every main has the <b>same</b> 2 drinks, so there are 3 lots of 2: <b>3 × 2 = 6</b> sets. This is the <b>multiplication principle</b>: when a job is done in steps, multiply the number of choices at each step.' },
-      { who: 'chloe', text: 'Now let\'s take a photo in a row with the Supertrees behind us! In how many different orders can the <b>4</b> of us stand? Draw a <b>slot</b> for each place and write the choices under it:',
+      { who: 'chloe', text: 'Trays returned! Now let\'s take a photo in a row with the Supertrees behind us! In how many different orders can the <b>4</b> of us stand? Draw a <b>slot</b> for each place and write the choices under it:',
         art: () => slotArt([{ t: '1st', n: 4 }, { t: '2nd', n: 3 }, { t: '3rd', n: 2 }, { t: '4th', n: 1 }], { total: 24, label: 'Four slots with 4, 3, 2 and 1 choices: 4 × 3 × 2 × 1 = 24' }) + '<small>Any of the 4 can stand first. Then 3 are left, then 2, then 1.</small>' },
       { who: 'arjun', mood: 'think', text: 'But Aisyah and I want to stand <b>next to each other</b>. How many orders now?' },
       { who: 'leo', text: '<b>Glue</b> Aisyah and Arjun into one block! Now there are only <b>3</b> "things" to line up: the block, Wei Ming and Chloe. That is 3 × 2 × 1 = 6 ways. Inside the block they can stand Aisyah–Arjun or Arjun–Aisyah: <b>2</b> ways. So 6 × 2 = <b>12</b> orders.',

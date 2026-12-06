@@ -51,7 +51,7 @@ const t01 = {
   skills: ['Tenths and hundredths', 'Place-value table', 'Compare from the left'],
   img: { src: 'img/p3/t01-banner.webp', alt: 'Four pupils racing on a school running track while classmates cheer from the stands and a scoreboard stands beside the track' },
   explore: {
-    setup: 'At Sports Day, three friends check their 100 m times on the scoreboard: Wei Ming <b>18.59 s</b>, Aisyah <b>18.61 s</b> and Arjun <b>17.50 s</b>. The <b>shortest</b> time wins. Who won?',
+    setup: 'At Sports Day, three friends check their 100 m times on the scoreboard: Wei Ming <b>18.59 s</b>, Aisyah <b>18.61 s</b> and Arjun <b>17.50 s</b>. The <b>shortest</b> time wins. Who won? (Whoever it is, the other two will cheer for them!)',
     img: { src: 'img/p3/t01-explore.webp', alt: 'Aisyah, Arjun and Wei Ming at the finish line of a running track, looking up at a blank electronic scoreboard' },
     steps: [
       { who: 'weiming', mood: 'think', text: '18.61 has more… Wait, is a bigger number better or worse in a race?' },
@@ -118,7 +118,7 @@ const t02 = {
   skills: ['Equal parts', 'Same denominator', 'Same numerator'],
   img: { src: 'img/p3/t02-banner.webp', alt: 'Chloe and her mum in their flat kitchen with a green pandan chiffon cake and a tray of layered kueh lapis cut into squares' },
   explore: {
-    setup: 'Chloe\'s mum bakes two same-sized pandan cakes. One is cut into <b>6</b> equal slices and the other into <b>8</b> equal slices. Chloe can take <b>one slice</b> from either cake. Which slice is bigger: ' + F(1, 6) + ' or ' + F(1, 8) + '?',
+    setup: 'Chloe\'s mum bakes two same-sized pandan cakes for their neighbour Mrs Pillai\'s Deepavali open house. One is cut into <b>6</b> equal slices and the other into <b>8</b> equal slices. Chloe can take <b>one slice</b> from either cake. Which slice is bigger: ' + F(1, 6) + ' or ' + F(1, 8) + '?',
     img: { src: 'img/p3/t02-explore.webp', alt: 'Chloe watching her mum cut two same-sized pandan cakes on cake stands, one into fewer, bigger slices and one into more, smaller slices' },
     steps: [
       { who: 'chloe', mood: 'think', text: '8 is bigger than 6, so ' + F(1, 8) + ' must be bigger?' },

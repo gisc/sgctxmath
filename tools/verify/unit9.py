@@ -67,6 +67,7 @@ h = [(p, p + 1) for p in range(1, 60, 2) if tot - p - (p + 1) == 1783]
 h_any = [(p, p + 1) for p in range(1, 60) if tot - p - (p + 1) == 1783]   # also unique among ANY two neighbouring pages
 assert h_any == h
 computed['t23/h'] = list(only(h))
+computed['t23/j'] = [len([n for n in range(1, 100) if '4' not in str(n)])]
 # i: pages 21..25 stained, clean sum 1160 -> unique total page count (book must contain page 25)
 i = only([n for n in range(25, 5000) if sum(range(1, n + 1)) - sum(range(21, 26)) == 1160])
 computed['t23/i'] = [i]

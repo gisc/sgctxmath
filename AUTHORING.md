@@ -21,7 +21,8 @@ const t05 = {
   title: '…',               // may refine the catalog title, keep it short and child-friendly
   intro: '…',               // 1–2 sentences, inviting
   skills: ['…','…','…'],    // 3 chips
-  art: () => svg(...),      // banner illustration (unique, attractive, ~360×220 viewBox)
+  img: { src: 'img/p4/t05-banner.webp', alt: '…' },  // AI banner (all levels now)
+  art: () => svg(...),      // SVG banner: fallback only when there is no img (~360×220 viewBox)
   explore: {
     setup: '…',             // the situation
     art: () => svg(...),    // a DIFFERENT scene from the banner (~340×300 viewBox)
@@ -89,3 +90,6 @@ Markup in any text: `[[f:3/4]]` fraction · `[[m:2 1/3]]` mixed number · `[[r:0
 
 ## 7. Final report (your last message)
 Topic ids done, number of questions, a one-line summary per topic, the verify output summary, any requested engine/CSS changes, and anything you're unsure about.
+
+## Primary 4 illustrations (synced from sgctmath, 2026-12-06)
+P4 now matches the other levels: each topic has an AI `img` banner and `explore.img` scene in `img/p4/` (plus `img/p4/hero.webp`). Banner `art()` code is kept as a fallback. Explore SVGs that carry maths (menus, prices, number cards, diagrams) still show next to the story as `explore.art`; purely decorative scenes were renamed `explore.svgArt` and no longer render. The old SVG renders are backed up in gisc/sgctmath under `img/p4/svg-backup/`.
